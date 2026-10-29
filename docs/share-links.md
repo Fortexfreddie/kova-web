@@ -18,6 +18,7 @@ https://www.kovadml.com/share/<kind>/<id>
 | `product`  | `https://www.kovadml.com/share/product/019ab…`     | `/product/:id`      |
 | `agent`    | `https://www.kovadml.com/share/agent/019ab…`       | `/agent/:id`        |
 | `seller`   | `https://www.kovadml.com/share/seller/019ab…`      | `/seller/:id`       |
+| `showroom` | `https://www.kovadml.com/share/showroom/019ab…`    | `/agent/:id` or `/seller/:id` after role lookup |
 | `invite`   | `https://www.kovadml.com/share/invite/019ab…`      | `/explore` for now  |
 
 Use `www.kovadml.com`, **not** the apex `kovadml.com`. Android matches the host
@@ -131,9 +132,9 @@ These changes belong in `../kova-mobile-app` and are intentionally untouched.
    ```
 
    Property, product, agent and seller are already guest-viewable, so shared
-   links open without forcing a login. `invite` needs a role lookup (merchant
-   details) before choosing `/agent/:id` or `/seller/:id`; send it to
-   `/explore` until that exists.
+   links open without forcing a login. `showroom` and `invite` carry no role, so
+   resolve the merchant from the id before choosing `/agent/:id` or
+   `/seller/:id`; send them to `/explore` until that exists.
 
 3. **Replace the dummy share URLs.** In
    `lib/core/constants/app_strings.dart` the `dummyPropertyUrl`,
@@ -147,7 +148,13 @@ These changes belong in `../kova-mobile-app` and are intentionally untouched.
 
    Use it in `property_detail_screen.dart`, `product_detail_screen.dart`,
    `agent_showroom_screen.dart`, `seller_showroom_screen.dart` and
-   `invite_customer_sheet.dart`.
+   `invite_customer_sheet.dart`. The two showroom screens currently share
+   `https://irent.ng/showroom/<id>`; prefer `agent` or `seller` because the
+   screen already knows the role. Use `showroom` only when the role is unknown.
+
+   There is no public customer-user profile to share. The app's `/profile`
+   route is the signed-in user's own account; only merchant showrooms are
+   public.
 
 4. **iOS later.** Universal Links need an `apple-app-site-association` file
    (`applinks` with the Apple Team ID and bundle id) at

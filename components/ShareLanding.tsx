@@ -1,11 +1,10 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 
 import { AppScreen } from "@/components/AppScreens";
 import { Arrow, ArrowRight } from "@/components/Nav";
 import { androidIntentUrl, parseSharePath } from "@/lib/share";
-import { site } from "@/lib/site";
 
 type Platform = "android" | "ios" | "other";
 
@@ -14,6 +13,7 @@ const screenByKind = {
   product: "market",
   agent: "trust",
   seller: "trust",
+  showroom: "trust",
   invite: "trust",
 } as const;
 
@@ -54,19 +54,11 @@ export function ShareLanding() {
     detectPlatform,
     getServerPlatform,
   );
-  const [copied, setCopied] = useState(false);
 
   // `/share/` is the shared static route, not a share target of its own.
   const ready =
     pathname !== "" && pathname !== "/share" && pathname !== "/share/";
   const target = parseSharePath(pathname);
-
-  useEffect(() => {
-    if (!copied) return;
-
-    const timer = window.setTimeout(() => setCopied(false), 2400);
-    return () => window.clearTimeout(timer);
-  }, [copied]);
 
   const isAndroid = target !== null && platform === "android";
 
@@ -96,38 +88,6 @@ export function ShareLanding() {
       ? "Ask whoever sent it to share it again, or browse Kova for apartments, products and vendors."
       : "Kova links open straight to the apartment, product or showroom that was shared with you.";
 
-  const note = target
-    ? platform === "android"
-      ? "If Kova doesn't open, copy the link and paste it into Chrome."
-      : platform === "ios"
-        ? "Kova is launching soon on iOS. Copy the link to open it in the app once it is installed."
-        : "Kova is launching soon on Android and iOS. Copy the link to open it later."
-    : ready
-      ? null
-      : "Kova is launching soon on Android and iOS.";
-
-  async function copyLink() {
-    const value = target?.url ?? `${site.shareOrigin}/`;
-
-    try {
-      await navigator.clipboard.writeText(value);
-    } catch {
-      // Clipboard access is blocked in some webviews. Fall back to a hidden
-      // field so the button still works there.
-      const field = document.createElement("textarea");
-      field.value = value;
-      field.setAttribute("readonly", "");
-      field.style.position = "fixed";
-      field.style.opacity = "0";
-      document.body.appendChild(field);
-      field.select();
-      document.execCommand("copy");
-      document.body.removeChild(field);
-    }
-
-    setCopied(true);
-  }
-
   return (
     <section className="share" aria-labelledby="share-title">
       <div className="container share__grid">
@@ -143,29 +103,7 @@ export function ShareLanding() {
               {openLabel}
               {ready && !target ? <ArrowRight /> : <Arrow />}
             </a>
-
-            {target ? (
-              <button
-                className="share__copy-link"
-                type="button"
-                onClick={copyLink}
-              >
-                {copied ? "Link copied" : "Copy link"}
-              </button>
-            ) : null}
           </div>
-
-          {target ? (
-            <p className="share__meta">
-              {target.label} <span>#{target.id}</span>
-            </p>
-          ) : null}
-
-          {note ? <p className="share__note">{note}</p> : null}
-
-          <span className="share__sr" role="status" aria-live="polite">
-            {copied ? "Link copied to clipboard." : ""}
-          </span>
         </div>
 
         <div className="share__stage" aria-hidden="true">

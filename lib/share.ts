@@ -12,6 +12,7 @@ export const shareKinds = [
   "product",
   "agent",
   "seller",
+  "showroom",
   "invite",
 ] as const;
 
@@ -32,6 +33,7 @@ const kindLabels: Record<ShareKind, string> = {
   product: "Marketplace item",
   agent: "Agent showroom",
   seller: "Seller showroom",
+  showroom: "Showroom",
   invite: "Kova invite",
 };
 
@@ -40,6 +42,9 @@ const appPaths: Record<ShareKind, (id: string) => string> = {
   product: (id) => `/product/${id}`,
   agent: (id) => `/agent/${id}`,
   seller: (id) => `/seller/${id}`,
+  // The app shares a generic showroom link today, without the merchant role.
+  // The Flutter app resolves the role from the id before choosing a route.
+  showroom: () => "/explore",
   // Invites do not carry enough information to pick a showroom yet. The
   // Flutter app can resolve the merchant role from the id before routing.
   invite: () => "/explore",

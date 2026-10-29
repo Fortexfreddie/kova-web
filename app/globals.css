@@ -6457,52 +6457,8 @@ header[id] {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.9rem 1.7rem;
+  gap: 0.9rem;
   margin-top: clamp(1.6rem, 2.6vw, 2.2rem);
-}
-
-.share__copy-link {
-  padding: 0 0 0.2rem;
-  border-bottom: 1px solid var(--line-strong);
-  color: var(--forest);
-  font-size: 0.86rem;
-  font-weight: 700;
-  line-height: 1.2;
-  transition:
-    color 0.2s ease,
-    border-color 0.2s ease;
-}
-
-.share__copy-link:hover {
-  border-color: var(--brand);
-  color: var(--brand-dark);
-}
-
-.share__copy-link:focus-visible {
-  outline: 2px solid var(--brand);
-  outline-offset: 3px;
-}
-
-.share__meta {
-  margin-top: 1.1rem;
-  color: var(--muted);
-  font-size: 0.84rem;
-  line-height: 1.5;
-}
-
-.share__meta span {
-  color: var(--ink-soft);
-  font-weight: 700;
-}
-
-.share__note {
-  max-width: 33rem;
-  margin-top: 1.7rem;
-  padding-top: 1.1rem;
-  border-top: 1px solid var(--line);
-  color: var(--muted);
-  font-size: 0.82rem;
-  line-height: 1.6;
 }
 
 .share__stage {
@@ -6511,19 +6467,7 @@ header[id] {
 }
 
 .share__stage .phone {
-  width: min(300px, 100%);
-}
-
-.share__sr {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
+  width: min(270px, 100%);
 }
 
 @media (max-width: 960px) {
@@ -6547,6 +6491,6 @@ header[id] {
   }
 
   .share__stage .phone {
-    width: min(260px, 100%);
+    width: min(240px, 100%);
   }
 }
