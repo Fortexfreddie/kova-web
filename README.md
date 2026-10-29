@@ -32,9 +32,11 @@ Open [http://localhost:3000](http://localhost:3000) to view the site.
 
 ## Share links
 
-The `/share/<kind>/<id>` app-link landing page, Android `assetlinks.json` and
-the Flutter follow-up are documented in
-[`docs/share-links.md`](docs/share-links.md).
+Share URLs use `https://www.kovadml.com/share/<kind>/<id>` for properties,
+products, agents, sellers, showrooms and invites. The site provides an
+app-open landing page and Android App Links verification; Flutter integration
+is still pending. See [`docs/share-links.md`](docs/share-links.md) for setup
+and deployment details.
 
 ## Tech Stack
 
