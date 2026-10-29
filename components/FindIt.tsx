@@ -119,7 +119,7 @@ export function FindIt() {
               usual hostel stress.
             </p>
 
-            <ul className="feature-list">
+            <ul className="feature-list" data-auto-rail>
               {features.map((feature) => (
                 <li key={feature.title}>
                   <div>

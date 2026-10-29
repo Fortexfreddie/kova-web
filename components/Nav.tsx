@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-import { StoreBadges } from "@/components/StoreBadges";
 import { nav } from "@/lib/site";
 
 export function Nav() {
@@ -111,18 +110,6 @@ export function Nav() {
               </Link>
             ))}
           </nav>
-
-          <div className="mobile-menu__footer">
-            <Link
-              className="btn btn--brand"
-              href="/#download"
-              onClick={closeMenu}
-            >
-              Get the app
-              <Arrow />
-            </Link>
-            <StoreBadges className="mobile-menu__badges" />
-          </div>
         </div>
       </dialog>
     </header>
