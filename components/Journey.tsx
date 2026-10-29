@@ -14,11 +14,17 @@ import { journeySteps } from "@/lib/site";
 const screens = ["explore", "market", "chat", "receipt"] as const;
 const stepArt = [DiscoverArt, FurnishArt, ConnectArt, DealArt] as const;
 
+/** Distance from one slide to the next, including the track gap. */
+function stepStride(track: HTMLDivElement) {
+  const first = track.firstElementChild as HTMLElement | null;
+  const gap = Number.parseFloat(getComputedStyle(track).columnGap) || 0;
+  const width = first?.getBoundingClientRect().width || track.clientWidth;
+  return width + gap;
+}
+
 export function Journey() {
   const sectionRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
-  const pausedRef = useRef(false);
-  const resumeRef = useRef<number | undefined>(undefined);
   const [active, setActive] = useState(0);
   const [mobileIndex, setMobileIndex] = useState(0);
 
@@ -28,9 +34,11 @@ export function Journey() {
 
     const onScroll = () => {
       if (!track.clientWidth) return;
+      const stride = stepStride(track);
+      if (!stride) return;
       const next = Math.min(
         journeySteps.length - 1,
-        Math.round(track.scrollLeft / track.clientWidth),
+        Math.round(track.scrollLeft / stride),
       );
       setMobileIndex((current) => (current === next ? current : next));
     };
@@ -39,44 +47,65 @@ export function Journey() {
     return () => track.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Mobile: advance the carousel on its own, pausing after any interaction.
+  // Mobile: let the steps cycle, but never fight the reader.
   useEffect(() => {
     const track = trackRef.current;
-    if (!track) return;
+    const section = sectionRef.current;
+    if (!track || !section) return;
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (reduce.matches) return;
 
+    let visible = false;
+    let pausedUntil = 0;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.isIntersecting;
+      },
+      { threshold: 0.4 },
+    );
+    observer.observe(section);
+
     const pause = () => {
-      pausedRef.current = true;
-      window.clearTimeout(resumeRef.current);
-      resumeRef.current = window.setTimeout(() => {
-        pausedRef.current = false;
-      }, 12000);
+      pausedUntil = Date.now() + 14000;
     };
 
     track.addEventListener("pointerdown", pause);
     track.addEventListener("touchstart", pause, { passive: true });
+    track.addEventListener("focusin", pause);
 
     const timer = window.setInterval(() => {
-      if (pausedRef.current || document.hidden || !track.clientWidth) return;
-      const current = Math.round(track.scrollLeft / track.clientWidth);
-      const next = (current + 1) % journeySteps.length;
-      track.scrollTo({ left: next * track.clientWidth, behavior: "smooth" });
-    }, 5200);
+      if (!visible || document.hidden || Date.now() < pausedUntil) return;
+
+      const overflow = track.scrollWidth - track.clientWidth;
+      if (overflow < 24) return;
+
+      const stride = stepStride(track);
+      if (!stride) return;
+
+      const index = Math.round(track.scrollLeft / stride);
+      const next = (index + 1) * stride;
+
+      track.scrollTo({
+        left: next > overflow + 4 ? 0 : Math.min(next, overflow),
+        behavior: "smooth",
+      });
+    }, 6500);
 
     return () => {
       window.clearInterval(timer);
-      window.clearTimeout(resumeRef.current);
+      observer.disconnect();
       track.removeEventListener("pointerdown", pause);
       track.removeEventListener("touchstart", pause);
+      track.removeEventListener("focusin", pause);
     };
   }, []);
 
   const goToStep = (index: number) => {
     const track = trackRef.current;
     if (!track) return;
-    track.scrollTo({ left: index * track.clientWidth, behavior: "smooth" });
+    track.scrollTo({ left: index * stepStride(track), behavior: "smooth" });
   };
 
   useEffect(() => {

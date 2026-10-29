@@ -5,8 +5,8 @@ import "@fontsource-variable/nunito-sans/wght.css";
 import "@fontsource-variable/nunito-sans/wght-italic.css";
 import "./globals.css";
 
-import { LaunchDialog } from "@/components/LaunchDialog";
 import { PageMotion } from "@/components/PageMotion";
+import { RailMotion } from "@/components/RailMotion";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -125,8 +125,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           Skip to content
         </a>
         {children}
-        <LaunchDialog />
         <PageMotion />
+        <RailMotion />
       </body>
     </html>
   );

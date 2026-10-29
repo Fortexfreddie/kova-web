@@ -95,7 +95,7 @@ export const faqs = [
   },
   {
     q: "Is Kova free to use?",
-    a: "Yes. Browsing listings, chatting with agents and vendors, and using Kova to find what you need around campus is free for students. Agents and vendors can list on Kova too; there is no subscription to join the launch list.",
+    a: "Yes. Browsing listings, chatting with agents and vendors, and using Kova to find what you need around campus is free for students. Agents and vendors can list on Kova too; there is no subscription to get started.",
   },
   {
     q: "How do I know a listing or vendor is genuine?",
@@ -107,11 +107,11 @@ export const faqs = [
   },
   {
     q: "Which campuses and cities does Kova cover?",
-    a: "Kova launches around Auchi, Edo State, and is built to expand one campus at a time as property agents and vendors join. Join the launch list and tell us your school so we know where to open next.",
+    a: "Kova launches around Auchi, Edo State, and is built to expand one campus at a time as property agents and vendors join. Tell us your school and we will let you know when Kova opens there.",
   },
   {
     q: "How do property agents and vendors get listed?",
-    a: "Join the launch list as an agent or vendor and we will help you set up your profile, add your apartments or products, and show you how student inquiries arrive in the app. Verified agents get priority placement in searches.",
+    a: "Get in touch as an agent or vendor and we will help you set up your profile, add your apartments or products, and show you how student inquiries arrive in the app. Verified agents get priority placement in searches.",
   },
   {
     q: "Can students sell their own items on Kova?",
@@ -119,7 +119,7 @@ export const faqs = [
   },
   {
     q: "When is the Kova app launching?",
-    a: "Kova is launching soon on both iOS and Android. We're putting the finishing touches on the mobile marketplace experience. Follow us on Instagram (@kova_dml) and Facebook to get notified the exact day downloads open, or join the launch list.",
+    a: "Kova is launching soon on both iOS and Android. We're putting the finishing touches on the mobile marketplace experience. Follow us on Instagram (@kova_dml) and Facebook to get notified the exact day downloads open.",
   },
 ] as const;
 

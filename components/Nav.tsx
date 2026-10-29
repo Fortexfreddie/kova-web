@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-import { nav, site } from "@/lib/site";
+import { StoreBadges } from "@/components/StoreBadges";
+import { nav } from "@/lib/site";
 
 export function Nav() {
   const [scrolled, setScrolled] = useState(false);
@@ -43,10 +44,10 @@ export function Nav() {
         </nav>
 
         <div className="nav__right">
-          <button className="btn btn--brand nav__cta" data-launch type="button">
-            Join the launch list
+          <Link className="btn btn--brand nav__cta" href="/#download">
+            Get the app
             <Arrow />
-          </button>
+          </Link>
           <button
             className="nav__menu-btn"
             type="button"
@@ -55,7 +56,14 @@ export function Nav() {
             aria-controls="mobile-menu"
             onClick={() => setMenuOpen(true)}
           >
-            <span aria-hidden="true" />
+            <svg width="18" height="14" viewBox="0 0 18 14" fill="none" aria-hidden="true">
+              <path
+                d="M1 1h16M1 7h16M1 13h16"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+              />
+            </svg>
           </button>
         </div>
       </div>
@@ -80,8 +88,13 @@ export function Nav() {
               aria-label="Close navigation"
               onClick={closeMenu}
             >
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                <path d="M2 2l12 12M14 2L2 14" stroke="currentColor" strokeWidth="1.4" />
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                <path
+                  d="M2.5 2.5l13 13M15.5 2.5l-13 13"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                />
               </svg>
             </button>
           </div>
@@ -100,32 +113,15 @@ export function Nav() {
           </nav>
 
           <div className="mobile-menu__footer">
-            <button
+            <Link
               className="btn btn--brand"
-              type="button"
-              onClick={() => {
-                closeMenu();
-                window.setTimeout(
-                  () =>
-                    window.dispatchEvent(
-                      new CustomEvent("kova:launch", { detail: { role: "student" } }),
-                    ),
-                  30,
-                );
-              }}
+              href="/#download"
+              onClick={closeMenu}
             >
-              Join the launch list
+              Get the app
               <Arrow />
-            </button>
-            <div className="mobile-menu__socials">
-              <a href={site.instagram} target="_blank" rel="noreferrer">
-                Instagram
-              </a>
-              <a href={site.facebook} target="_blank" rel="noreferrer">
-                Facebook
-              </a>
-              <a href={`mailto:${site.email}`}>{site.email}</a>
-            </div>
+            </Link>
+            <StoreBadges className="mobile-menu__badges" />
           </div>
         </div>
       </dialog>
@@ -145,6 +141,20 @@ export function ArrowRight() {
   return (
     <svg width="14" height="10" viewBox="0 0 14 10" fill="none" aria-hidden="true">
       <path d="M1 5h12M9 1l4 4-4 4" stroke="currentColor" strokeWidth="1.2" />
+    </svg>
+  );
+}
+
+export function Chevron({ direction }: { direction: "left" | "right" }) {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path
+        d={direction === "left" ? "M10 2.5 4.5 8l5.5 5.5" : "M6 2.5 11.5 8 6 13.5"}
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }

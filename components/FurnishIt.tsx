@@ -1,6 +1,6 @@
 import { Arrow } from "@/components/Nav";
 import { DeskArt, FanArt, HotplateArt, LampArt } from "@/components/art";
-import { productCards } from "@/lib/site";
+import { productCards, site } from "@/lib/site";
 
 const art = {
   fan: FanArt,
@@ -63,10 +63,15 @@ export function FurnishIt() {
                 Showcase products directly to campus students who are actively
                 looking to buy electronics, groceries, and student goods.
               </p>
-              <button className="btn btn--light btn--sm" type="button" data-launch data-role="vendor">
+              <a
+                className="btn btn--light btn--sm"
+                href={`mailto:${site.email}?subject=${encodeURIComponent(
+                  "Selling on Kova",
+                )}`}
+              >
                 Sell to campus students
                 <Arrow />
-              </button>
+              </a>
             </div>
           </article>
         </div>

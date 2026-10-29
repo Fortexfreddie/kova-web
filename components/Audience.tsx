@@ -1,4 +1,5 @@
 import { Arrow } from "@/components/Nav";
+import { site } from "@/lib/site";
 
 const agentPoints = [
   "List vacant student flats and connect with verified students searching for accommodation.",
@@ -39,10 +40,15 @@ export function Audience() {
                 <li key={point}>{point}</li>
               ))}
             </ul>
-            <button className="btn btn--light" type="button" data-launch data-role="agent">
+            <a
+              className="btn btn--light"
+              href={`mailto:${site.email}?subject=${encodeURIComponent(
+                "Listing properties on Kova",
+              )}`}
+            >
               List properties on Kova
               <Arrow />
-            </button>
+            </a>
           </article>
 
           <article className="audience__panel audience__panel--vendors">
@@ -55,10 +61,15 @@ export function Audience() {
                 <li key={point}>{point}</li>
               ))}
             </ul>
-            <button className="btn btn--brand" type="button" data-launch data-role="vendor">
+            <a
+              className="btn btn--brand"
+              href={`mailto:${site.email}?subject=${encodeURIComponent(
+                "Selling on Kova",
+              )}`}
+            >
               Sell to campus students
               <Arrow />
-            </button>
+            </a>
           </article>
         </div>
       </div>

@@ -1,5 +1,6 @@
-import { Arrow, ArrowRight } from "@/components/Nav";
+import { ArrowRight } from "@/components/Nav";
 import { HeroStage } from "@/components/HeroStage";
+import { StoreBadges } from "@/components/StoreBadges";
 
 const index = [
   {
@@ -37,14 +38,7 @@ export function Hero() {
           </p>
 
           <div className="hero__actions">
-            <button className="btn btn--brand" type="button" data-launch data-role="student">
-              Join the launch list
-              <Arrow />
-            </button>
-            <a className="link-arrow" href="#app">
-              How it works
-              <ArrowRight />
-            </a>
+            <StoreBadges />
           </div>
         </div>
 
@@ -52,7 +46,7 @@ export function Hero() {
       </div>
 
       <div className="container">
-        <nav className="hero__index" aria-label="What Kova covers">
+        <nav className="hero__index" aria-label="What Kova covers" data-auto-rail>
           {index.map((item) => (
             <a className="hero__index-item" href={item.href} key={item.label}>
               <span className="hero__index-label">{item.label}</span>

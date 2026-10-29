@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { AskFirst } from "@/components/AskFirst";
 import { Audience } from "@/components/Audience";
+import { Download } from "@/components/Download";
 import { FAQ } from "@/components/FAQ";
 import { FindIt } from "@/components/FindIt";
 import { Footer } from "@/components/Footer";
@@ -65,6 +66,7 @@ export default function HomePage() {
         <AskFirst />
         <Trust />
         <Audience />
+        <Download />
         <FAQ />
       </main>
       <Footer />

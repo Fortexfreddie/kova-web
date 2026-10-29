@@ -36,7 +36,7 @@ export function Fragments() {
             <CommunityArt className="fragments__art" />
           </div>
 
-          <ul className="fragments__notes">
+          <ul className="fragments__notes" data-auto-rail>
             {notes.map((note) => (
               <li className="field-note" key={note.title}>
                 <h3>{note.title}</h3>

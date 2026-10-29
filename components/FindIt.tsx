@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-import { ArrowRight } from "@/components/Nav";
+import { Chevron } from "@/components/Nav";
 import { Picture } from "@/components/Picture";
 
 const features = [
@@ -23,6 +23,7 @@ const features = [
 const slides = [
   {
     base: "/assets/images/room-b",
+    widths: [480, 800, 1200],
     width: 800,
     height: 600,
     alt: "A light-filled student studio with a bed, desk, kitchenette and a large window",
@@ -34,6 +35,7 @@ const slides = [
   },
   {
     base: "/assets/images/room-a",
+    widths: [480, 800, 1200],
     width: 800,
     height: 600,
     alt: "A student bedroom with a wooden headboard, double bed and soft neutral walls",
@@ -45,6 +47,7 @@ const slides = [
   },
   {
     base: "/assets/images/room-c",
+    widths: [480, 800],
     width: 800,
     height: 1067,
     alt: "A bright student sitting room with two sofas and a patterned rug",
@@ -58,7 +61,46 @@ const slides = [
 
 export function FindIt() {
   const [active, setActive] = useState(0);
+  const [inView, setInView] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const carouselRef = useRef<HTMLDivElement>(null);
+  const resumeRef = useRef<number | undefined>(undefined);
   const slide = slides[active];
+
+  useEffect(() => {
+    const node = carouselRef.current;
+    if (!node) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { threshold: 0.35 },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  // Cycle the listing like the how-it-works steps, pausing when out of view.
+  useEffect(() => {
+    if (!inView || paused) return;
+
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (reduce.matches) return;
+
+    const timer = window.setInterval(() => {
+      if (document.hidden) return;
+      setActive((current) => (current + 1) % slides.length);
+    }, 6000);
+
+    return () => window.clearInterval(timer);
+  }, [inView, paused]);
+
+  useEffect(() => () => window.clearTimeout(resumeRef.current), []);
+
+  const hold = () => {
+    setPaused(true);
+    window.clearTimeout(resumeRef.current);
+    resumeRef.current = window.setTimeout(() => setPaused(false), 12000);
+  };
 
   const go = (direction: number) => {
     setActive((current) => (current + direction + slides.length) % slides.length);
@@ -89,7 +131,13 @@ export function FindIt() {
             </ul>
           </div>
 
-          <div className="find__carousel" aria-roledescription="carousel">
+          <div
+            className="find__carousel"
+            aria-roledescription="carousel"
+            ref={carouselRef}
+            onPointerDown={hold}
+            onFocusCapture={hold}
+          >
             <div className="find__stage">
               {slides.map((item, index) => (
                 <figure
@@ -99,7 +147,7 @@ export function FindIt() {
                 >
                   <Picture
                     base={item.base}
-                    widths={[480, 800, 1200]}
+                    widths={item.widths}
                     width={item.width}
                     height={item.height}
                     sizes="(max-width: 960px) 92vw, 46vw"
@@ -123,7 +171,7 @@ export function FindIt() {
             </div>
 
             <div className="find__bar">
-              <div className="find__caption" aria-live="polite">
+              <div className="find__caption">
                 <p className="find__title">{slide.title}</p>
                 <p className="find__loc">{slide.location}</p>
               </div>
@@ -147,14 +195,14 @@ export function FindIt() {
                     aria-label="Previous apartment"
                     onClick={() => go(-1)}
                   >
-                    <ArrowRight />
+                    <Chevron direction="left" />
                   </button>
                   <button
                     type="button"
                     aria-label="Next apartment"
                     onClick={() => go(1)}
                   >
-                    <ArrowRight />
+                    <Chevron direction="right" />
                   </button>
                 </div>
               </div>
