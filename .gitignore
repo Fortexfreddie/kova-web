@@ -1,0 +1,23 @@
+node_modules
+.next
+out
+_archive
+next-env.d.ts
+*.tsbuildinfo
+
+# dependencies / env / secrets
+.env
+.env.*
+!.env.example
+.dev.vars
+
+# freebuff
+.freebuff/project-id
+
+# logs & local tooling
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
