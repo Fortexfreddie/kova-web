@@ -3,6 +3,10 @@
   "trailingSlash": true,
   "rewrites": [
     {
+      "source": "/share/:path*/",
+      "destination": "/share/"
+    },
+    {
       "source": "/share/:path*",
       "destination": "/share/"
     }
