@@ -2,6 +2,10 @@ export const site = {
   name: "Kova",
   legalName: "Kova Digital Market Limited",
   url: "https://kovadml.com",
+  // App Links and share links must use the `www` host: the Android intent
+  // filter in the Flutter app is scoped to www.kovadml.com.
+  shareOrigin: "https://www.kovadml.com",
+  androidPackage: "com.kovamarketplace.app",
   email: "admin@kovadml.com",
   instagram: "https://www.instagram.com/kova_dml?stkn=MTQyb3k5aDBscmpoYg==",
   instagramHandle: "@kova_dml",

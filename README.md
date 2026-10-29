@@ -28,6 +28,13 @@ Open [http://localhost:3000](http://localhost:3000) to view the site.
 | `pnpm typecheck` | Run TypeScript checks |
 | `pnpm lint` | Run ESLint |
 | `pnpm check` | Run type checking and linting |
+| `pnpm og:image` | Regenerate the 1200×630 social preview at `public/og.jpg` |
+
+## Share links
+
+The `/share/<kind>/<id>` app-link landing page, Android `assetlinks.json` and
+the Flutter follow-up are documented in
+[`docs/share-links.md`](docs/share-links.md).
 
 ## Tech Stack
 

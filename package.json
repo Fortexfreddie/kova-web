@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "check": "pnpm typecheck && pnpm lint",
+    "og:image": "node scripts/make-og.mjs",
     "optimize:images": "node scripts/optimize-images.mjs"
   },
   "dependencies": {
