@@ -42,8 +42,9 @@ const appPaths: Record<ShareKind, (id: string) => string> = {
   product: (id) => `/product/${id}`,
   agent: (id) => `/agent/${id}`,
   seller: (id) => `/seller/${id}`,
-  // The app shares a generic showroom link today, without the merchant role.
-  // The Flutter app resolves the role from the id before choosing a route.
+  // The app shares a generic showroom link today. Merchant type decides the
+  // route: PROPERTY -> /agent/:id, PRODUCT -> /seller/:id. Resolve the type
+  // from the id before routing; prefer the typed agent/seller links when known.
   showroom: () => "/explore",
   // Invites do not carry enough information to pick a showroom yet. The
   // Flutter app can resolve the merchant role from the id before routing.

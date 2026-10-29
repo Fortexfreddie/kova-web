@@ -6467,7 +6467,7 @@ header[id] {
 }
 
 .share__stage .phone {
-  width: min(270px, 100%);
+  width: min(230px, 100%);
 }
 
 @media (max-width: 960px) {
@@ -6491,6 +6491,6 @@ header[id] {
   }
 
   .share__stage .phone {
-    width: min(240px, 100%);
+    width: min(205px, 100%);
   }
 }

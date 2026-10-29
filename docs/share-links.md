@@ -52,20 +52,21 @@ rewrite from `/share/*` to `/share/index.html`.
 https://www.kovadml.com/.well-known/assetlinks.json
 ```
 
-It must be `200`, `application/json`, and must not redirect. The file currently
-contains the **debug** signing fingerprint only:
+It must be `200`, `application/json`, and must not redirect. The file contains
+the **Play App Signing** SHA-256:
 
 ```
-C6:D0:42:47:67:A3:83:44:22:16:B2:CB:6C:3F:67:84:1E:07:CE:51:35:23:64:FB:EC:E4:78:D7:A7:3D:EE:67
+AC:E3:5F:E4:98:67:95:04:C0:45:E2:3A:84:98:E8:5A:66:EC:C4:64:9A:A2:BC:74:70:A9:28:2F:03:15:27:6F
 ```
 
-That is the local `~/.android/debug.keystore` used by `flutter run` on this
-machine. Add the other fingerprints to the same array before shipping:
+Google re-signs production downloads with this key, so it is the one that
+matters for Play Store installs. The local `~/.android/debug.keystore`
+fingerprint is intentionally not listed; add it temporarily if you need App
+Links to verify while running a debug build, but do not commit it to the
+production file.
 
-- **Release / Play App Signing** — Play Console → your app → Release → Setup →
-  App integrity → App signing → SHA-256 certificate fingerprint. Google
-  re-signs production downloads with this key, so it is the one that matters
-  for Play Store installs.
+Optional additions:
+
 - **Upload key** — only needed for release APKs installed outside Play. Get it
   with `keytool -list -v -keystore <upload-keystore>`.
 - **CI debug key** — the `develop` workflow writes `android/ci-debug-key.properties`
@@ -132,9 +133,18 @@ These changes belong in `../kova-mobile-app` and are intentionally untouched.
    ```
 
    Property, product, agent and seller are already guest-viewable, so shared
-   links open without forcing a login. `showroom` and `invite` carry no role, so
-   resolve the merchant from the id before choosing `/agent/:id` or
-   `/seller/:id`; send them to `/explore` until that exists.
+   links open without forcing a login. `showroom` and `invite` carry no type, so
+   resolve the merchant from the id before choosing a route. The app's merchant
+   type (`FeedType` / the public merchants `type` query) maps directly:
+
+   | Merchant type | Public showroom     | App route      |
+   | ------------- | ------------------- | -------------- |
+   | `PROPERTY`    | Agent showroom      | `/agent/:id`   |
+   | `PRODUCT`     | Seller showroom     | `/seller/:id`  |
+
+   The agent list uses `merchantListNotifierProvider('property')`; the seller
+   list uses `merchantListNotifierProvider('product')`. Send a `showroom` link
+   to `/explore` until the type lookup exists.
 
 3. **Replace the dummy share URLs.** In
    `lib/core/constants/app_strings.dart` the `dummyPropertyUrl`,
@@ -149,8 +159,9 @@ These changes belong in `../kova-mobile-app` and are intentionally untouched.
    Use it in `property_detail_screen.dart`, `product_detail_screen.dart`,
    `agent_showroom_screen.dart`, `seller_showroom_screen.dart` and
    `invite_customer_sheet.dart`. The two showroom screens currently share
-   `https://irent.ng/showroom/<id>`; prefer `agent` or `seller` because the
-   screen already knows the role. Use `showroom` only when the role is unknown.
+   `https://irent.ng/showroom/<id>`; prefer `agent` for a `PROPERTY` merchant
+   and `seller` for a `PRODUCT` merchant, because the screen already knows the
+   type. Use `showroom` only when the type is unknown and resolve it first.
 
    There is no public customer-user profile to share. The app's `/profile`
    route is the signed-in user's own account; only merchant showrooms are
