@@ -501,7 +501,7 @@ async function resolvePostShare(
       : null,
     videoCount,
     eyebrow:
-      post.type === "PROPERTY" ? "Apartment listing" : "Marketplace item",
+      post.type === "PROPERTY" ? "Property listing" : "Marketplace item",
     facts: postFacts(post),
     price,
     priceNgn,

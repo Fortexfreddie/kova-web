@@ -26,7 +26,13 @@ function truncate(value: string, max: number): string {
  */
 export function shareOgElement(share: ResolvedShare): ReactElement {
   const imageUrl = share.image?.url;
-  const facts = share.facts.slice(0, 3);
+  // A merchant card has no price line, so the three default facts leave a large
+  // empty middle. Merchants carry more real numbers (rating, posts, followers,
+  // deals), so show them and open the rows up instead.
+  const isMerchant = share.entity === "merchant";
+  const facts = share.facts.slice(0, isMerchant ? 5 : 3);
+  const factRowGap = isMerchant ? 18 : 10;
+  const factFontSize = isMerchant ? 24 : 23;
 
   return (
     <div
@@ -165,8 +171,8 @@ export function shareOgElement(share: ResolvedShare): ReactElement {
               style={{
                 display: "flex",
                 alignItems: "baseline",
-                marginBottom: 10,
-                fontSize: 23,
+                marginBottom: factRowGap,
+                fontSize: factFontSize,
                 lineHeight: 1.25,
               }}
             >
