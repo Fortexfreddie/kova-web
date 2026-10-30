@@ -3,7 +3,8 @@
 import { useSyncExternalStore } from "react";
 
 import { AppScreen } from "@/components/AppScreens";
-import { Arrow, ArrowRight } from "@/components/Nav";
+import { Arrow } from "@/components/Nav";
+import { StoreBadges } from "@/components/StoreBadges";
 import { androidIntentUrl, parseSharePath } from "@/lib/share";
 
 type Platform = "android" | "ios" | "other";
@@ -11,6 +12,7 @@ type Platform = "android" | "ios" | "other";
 const screenByKind = {
   property: "explore",
   product: "market",
+  post: "market",
   agent: "trust",
   seller: "trust",
   showroom: "trust",
@@ -55,38 +57,16 @@ export function ShareLanding() {
     getServerPlatform,
   );
 
-  // `/share/` is the shared static route, not a share target of its own.
-  const ready =
-    pathname !== "" && pathname !== "/share" && pathname !== "/share/";
   const target = parseSharePath(pathname);
-
   const isAndroid = target !== null && platform === "android";
 
-  const openHref = target
-    ? platform === "android"
-      ? androidIntentUrl(target)
-      : "/#download"
-    : ready
-      ? "/"
-      : "/#download";
-
-  const openLabel = isAndroid
-    ? "Open in the Kova app"
-    : target || !ready
-      ? "Get the Kova app"
-      : "Browse Kova";
-
-  const title = target
+  const title = isAndroid
     ? `Open this ${target.label.toLowerCase()} in the Kova app.`
-    : ready
-      ? "This link is incomplete."
-      : "Open this link in the Kova app.";
+    : "Don't have the app? Download Kova";
 
-  const lede = target
+  const lede = isAndroid
     ? "The app opens the exact page that was shared, with its photos, price and details."
-    : ready
-      ? "Ask whoever sent it to share it again, or browse Kova for apartments, products and vendors."
-      : "Kova links open straight to the apartment, product or showroom that was shared with you.";
+    : "Launching soon on iOS and Android.";
 
   return (
     <section className="share" aria-labelledby="share-title">
@@ -99,10 +79,14 @@ export function ShareLanding() {
           <p className="share__lede">{lede}</p>
 
           <div className="share__actions">
-            <a className="btn btn--brand" href={openHref}>
-              {openLabel}
-              {ready && !target ? <ArrowRight /> : <Arrow />}
-            </a>
+            {isAndroid && target ? (
+              <a className="btn btn--brand" href={androidIntentUrl(target)}>
+                Open in the Kova app
+                <Arrow />
+              </a>
+            ) : (
+              <StoreBadges className="share__stores" label={null} />
+            )}
           </div>
         </div>
 

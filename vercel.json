@@ -1,14 +1,4 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "trailingSlash": true,
-  "rewrites": [
-    {
-      "source": "/share/:path*/",
-      "destination": "/share/"
-    },
-    {
-      "source": "/share/:path*",
-      "destination": "/share/"
-    }
-  ]
+  "trailingSlash": true
 }

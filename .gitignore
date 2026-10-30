@@ -12,11 +12,14 @@ next-env.d.ts
 .dev.vars
 
 # freebuff
-.freebuff/project-id
+.freebuff/
 
 # logs & local tooling
 *.log
 npm-debug.log*
+.logs/
+logs/
+screenshots/
 .DS_Store
 Thumbs.db
 .vscode/

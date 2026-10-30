@@ -6,9 +6,9 @@ import { ShareLanding } from "@/components/ShareLanding";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Open this Kova link",
+  title: "Download Kova",
   description:
-    "Open the Kova link you were sent to see the apartment, product or showroom that was shared with you.",
+    "Kova is launching soon on iOS and Android. Download the app to open the apartment, product or showroom that was shared with you.",
   robots: {
     index: false,
     follow: true,
@@ -18,9 +18,9 @@ export const metadata: Metadata = {
     locale: "en_NG",
     url: `${site.shareOrigin}/share/`,
     siteName: "Kova",
-    title: "Open this Kova link",
+    title: "Download Kova",
     description:
-      "Open the Kova link you were sent to see the apartment, product or showroom that was shared with you.",
+      "Kova is launching soon on iOS and Android. Download the app to open the apartment, product or showroom that was shared with you.",
     images: [
       {
         url: `${site.shareOrigin}/og.jpg`,
@@ -32,9 +32,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Open this Kova link",
+    title: "Download Kova",
     description:
-      "Open the Kova link you were sent to see the apartment, product or showroom that was shared with you.",
+      "Kova is launching soon on iOS and Android. Download the app to open the apartment, product or showroom that was shared with you.",
     images: [`${site.shareOrigin}/og.jpg`],
   },
 };

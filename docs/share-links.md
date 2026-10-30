@@ -1,48 +1,139 @@
-# Share links and Android App Links
+# Share links, social previews and Android App Links
 
-Kova share links are ordinary `https://` links that can also open the Android
-app. The web side is implemented in this repo; the Flutter side still needs a
-small follow-up (documented below).
+Kova share links are ordinary `https://` links that also open the Android
+app. They live on the `www` host so the app's App Links intent filter matches
+them exactly.
 
 ## URL contract
-
-All share links use the `www` host and this shape:
 
 ```
 https://www.kovadml.com/share/<kind>/<id>
 ```
 
-| Kind       | Example                                            | Opens in the app at |
-| ---------- | -------------------------------------------------- | ------------------- |
-| `property` | `https://www.kovadml.com/share/property/019ab…`    | `/property/:id`     |
-| `product`  | `https://www.kovadml.com/share/product/019ab…`     | `/product/:id`      |
-| `agent`    | `https://www.kovadml.com/share/agent/019ab…`       | `/agent/:id`        |
-| `seller`   | `https://www.kovadml.com/share/seller/019ab…`      | `/seller/:id`       |
-| `showroom` | `https://www.kovadml.com/share/showroom/019ab…`    | `/agent/:id` or `/seller/:id` after role lookup |
-| `invite`   | `https://www.kovadml.com/share/invite/019ab…`      | `/explore` for now  |
+| Kind       | Example                                         | Web landing                          | App route                        |
+| ---------- | ----------------------------------------------- | ------------------------------------ | -------------------------------- |
+| `property` | `https://www.kovadml.com/share/property/019ab…` | Resolved property page               | `/property/:id`                  |
+| `product`  | `https://www.kovadml.com/share/product/019ab…`  | Resolved product page                | `/product/:id`                   |
+| `post`     | `https://www.kovadml.com/share/post/019ab…`     | Resolved product/property page       | `/product/:id` or `/property/:id`|
+| `agent`    | `https://www.kovadml.com/share/agent/019ab…`    | Resolved merchant page               | `/agent/:id`                     |
+| `seller`   | `https://www.kovadml.com/share/seller/019ab…`   | Resolved merchant page               | `/seller/:id`                    |
+| `showroom` | `https://www.kovadml.com/share/showroom/019ab…` | Resolved merchant page               | `/agent/:id` or `/seller/:id`    |
+| `invite`   | `https://www.kovadml.com/share/invite/019ab…`   | Resolved merchant page               | `/agent/:id` or `/seller/:id`    |
+
+`post` is a web-side kind. The Flutter app's canonical set is the four kinds in
+`lib/core/utils/share_links.dart`: `property`, `product`, `agent` and `seller`.
+The web page looks at the post's actual `type` and hands the CTA to the
+matching `/share/product/:id` or `/share/property/:id`. For `showroom` and
+`invite`, the server asks the public merchant-posts endpoint for the merchant's
+latest post type; if it cannot resolve one, the CTA opens `/explore`.
 
 Use `www.kovadml.com`, **not** the apex `kovadml.com`. Android matches the host
 exactly, and the app's intent filter is scoped to `www.kovadml.com`.
 
-The shared links are built in Dart, not on the web. The source of truth in this
-repo is `lib/share.ts` (`shareUrl`, `parseSharePath`); mirror it on the Flutter
-side when the share buttons are wired up.
+## Web architecture
 
-## Web files
+| File                                                    | Purpose                                                                 |
+| ------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `app/share/[kind]/[id]/page.tsx`                        | Server-rendered share landing and `generateMetadata`                    |
+| `app/share/page.tsx`                                    | Static `/share/` fallback for links with no kind/id                     |
+| `lib/share/data.ts`                                     | Shared retrieval layer: public API, trusted media, parsing, formatting  |
+| `lib/share/metadata.ts`                                 | Builds exactly one OG/Twitter image and the canonical/App Link tags     |
+| `lib/share/og.tsx`                                      | 1200×630 `ImageResponse` card and the `public/og.jpg` response          |
+| `app/api/og/share/[kind]/[id]/route.tsx`                | Generated OG PNG route                                                  |
+| `components/ShareDetail.tsx`                            | Server-rendered listing/merchant/unavailable page                       |
+| `components/ShareCta.tsx`                               | Client-only Android `intent://` hand-off, with a web fallback           |
+| `components/ShareImage.tsx`                             | Client-side image-error fallback after the server HEAD check            |
+| `lib/share.ts`                                          | URL builder, parser, safe ID validation and Android intent helper       |
+| `public/.well-known/assetlinks.json`                    | Android Digital Asset Links file                                        |
+| `app/globals.css`                                       | `share__*` and `share-detail__*` styles                                 |
 
-| File                                | Purpose                                                      |
-| ----------------------------------- | ------------------------------------------------------------ |
-| `app/share/page.tsx`                | Static `/share/` route and metadata (noindex)                |
-| `components/ShareLanding.tsx`       | Parses `/share/<kind>/<id>`, shows the app-open fallback      |
-| `lib/share.ts`                      | URL builder, parser and Android `intent://` helper            |
-| `public/.well-known/assetlinks.json`| Android Digital Asset Links file                             |
-| `vercel.json`                       | Rewrites `/share/*` to the static `/share/` page              |
-| `app/globals.css`                   | `share__*` styles                                            |
+The site must run on a **server runtime** (Vercel Node functions or any Next.js
+server host). The old `output: "export"` build could not produce per-link
+metadata or generated OG images, and `vercel.json` no longer rewrites
+`/share/*` to a single static page.
 
-The site is a Next.js **static export** (`output: "export"`), so Next.js
-`rewrites` in `next.config.mjs` are not supported. The wildcard rewrite lives in
-`vercel.json` and only works on Vercel. Any other static host needs an equivalent
-rewrite from `/share/*` to `/share/index.html`.
+```bash
+pnpm build
+pnpm start        # http://localhost:4173
+```
+
+## Environment
+
+Copy `.env.example` to `.env.local` for local work or set the variables in the
+hosting project:
+
+| Variable             | Default                              | Purpose                                                    |
+| -------------------- | ------------------------------------ | ---------------------------------------------------------- |
+| `KOVA_API_BASE_URL`  | `https://api.kovadml.com/api/v1`     | Public API used by pages, metadata and OG generation       |
+| `KOVA_MEDIA_HOSTS`   | `minio.kovadml.com`                  | Extra comma-separated HTTPS hosts allowed for media fetches |
+
+No token is required. The backend endpoints below are public; the global JWT
+middleware only attaches a viewer when a token happens to be present.
+
+## Backend contract
+
+| Request                                          | Response used                                                                 |
+| ------------------------------------------------ | ----------------------------------------------------------------------------- |
+| `GET /api/v1/posts/post/:postId`                 | `{ success, data: { id, description, media, category, categoryId, location, type, merchantId, details } }` |
+| `GET /api/v1/public/merchants/:merchantId`       | `{ success, data: { firstname, lastname, username, profilePicture, rating, planName, category, postCount, dealsCount, followingCount, followersCount } }` |
+| `GET /api/v1/public/merchants/:merchantId/posts?page=1&limit=1` | Used only for `showroom`/`invite` app-route inference |
+
+`type` is `PRODUCT` or `PROPERTY`. Post media is a `string[]` of public storage
+URLs. Mounted prices are integers in **kobo**; `₦` is added only for display,
+matching Flutter's `Money.fromKobo`.
+
+The server treats `400`/`422` as an invalid ID, `404`/`410` as a removed
+entity, and every other non-2xx, timeout or malformed body as a temporary
+failure. Each request has a 4.5 s timeout; media HEAD checks have a 3 s timeout.
+
+## Media rules
+
+- Only `https` URLs on `minio.kovadml.com` (or an explicitly configured
+  `KOVA_MEDIA_HOSTS` entry) are fetched server-side.
+- URLs under `/media/video…` or ending in `.mp4`, `.m4v`, `.mov`, `.webm`,
+  `.ogv` or `.m3u8` are treated as video and never become `og:image`.
+- The first non-video URL in `media` that returns an `image/*` content type to
+  a `HEAD` request becomes the page image and the generated OG card image.
+- A video-only post keeps its real title, price and details, but uses the
+  static fallback for its image. There is no thumbnail field in the API or the
+  Flutter models, so inventing one would not be truthful.
+- Merchant pages use `profilePicture` only. The merchant API has no cover image
+  or description.
+
+## Metadata rules
+
+- `generateMetadata` runs on the server, so crawlers get the tags in the initial
+  HTML.
+- Exactly one `og:image` and one `twitter:image` are emitted. The builder picks
+  one URL before returning metadata; it never appends multiple candidates.
+- A resolved entity with a verified image points at
+  `/api/og/share/<kind>/<id>/`: a generated **PNG, 1200×630**.
+- Every other case — text-only post, missing/broken media, video-only post,
+  deleted entity, failed API, invalid kind/id — points at
+  `https://www.kovadml.com/og.jpg`: a static **JPEG, 1200×630**.
+- If `ImageResponse` fails at request time, the OG route returns `og.jpg` as a
+  `200 image/jpeg` response instead of redirecting, so the crawler still gets a
+  valid image.
+- Share pages are `noindex, follow`; they are for sharing, not search results.
+- Canonical, `og:url` and `twitter` URLs use the `www` share origin. Android
+  App Link hints (`al:android:package`, `al:android:url`) point at the same
+  app-recognised share URL.
+- Copy comes from backend fields only. Missing descriptions are not replaced
+  with marketing text; metadata falls back to factual fields such as name,
+  price, category and location.
+
+## Fallback matrix
+
+| Situation                              | Page                          | Image                     |
+| -------------------------------------- | ----------------------------- | ------------------------- |
+| Property/product with an image         | Full listing page             | Generated PNG card        |
+| Product/property with only video       | Full listing + "Video only"   | `og.jpg`                  |
+| Text-only post                         | Full listing                  | `og.jpg`                  |
+| Merchant with avatar                   | Merchant page                 | Generated PNG card        |
+| Merchant without avatar                | Merchant page + initials      | `og.jpg`                  |
+| Deleted / not found                    | "No longer available" page    | `og.jpg`                  |
+| API down, timeout, malformed response  | "Could not load" page         | `og.jpg`                  |
+| Invalid kind or unsafe id              | "Incomplete link" page        | `og.jpg`                  |
 
 ## Android Digital Asset Links
 
@@ -65,109 +156,57 @@ fingerprint is intentionally not listed; add it temporarily if you need App
 Links to verify while running a debug build, but do not commit it to the
 production file.
 
-Optional additions:
-
-- **Upload key** — only needed for release APKs installed outside Play. Get it
-  with `keytool -list -v -keystore <upload-keystore>`.
-- **CI debug key** — the `develop` workflow writes `android/ci-debug-key.properties`
-  from the `DEBUG_KEYSTORE_BASE64` secret. Print its SHA-256 in the workflow log
-  and add it if you test CI debug APKs.
-
 Android caches the file. On Android 14 and below, reinstall the app to pick up a
 change; on Android 15+ the system re-verifies periodically (up to 7 days).
 
 ## Verify after deploy
 
 ```bash
+# App Links
 curl -i https://www.kovadml.com/.well-known/assetlinks.json
 # 200, application/json, no Location header
 
-curl -i https://www.kovadml.com/share/property/prop101/
-# 200, the share landing page HTML
+# Crawler-style metadata (not a browser-only check)
+curl -sL -A "facebookexternalhit/1.1" \
+  https://www.kovadml.com/share/product/019eee7c-1a65-72cb-abd5-36643c38c2b8/ \
+  | grep -E 'og:(title|description|image|url)|twitter:image|canonical'
+
+# Exactly one og:image
+curl -sL -A "facebookexternalhit/1.1" \
+  https://www.kovadml.com/share/product/019eee7c-1a65-72cb-abd5-36643c38c2b8/ \
+  | grep -c 'property="og:image"'
+
+# Generated card dimensions and type
+curl -sI https://www.kovadml.com/api/og/share/product/019eee7c-1a65-72cb-abd5-36643c38c2b8/ \
+  | grep -i content-type
+
+# Static fallback
+curl -sI https://www.kovadml.com/og.jpg | grep -i content-type
 
 adb shell pm verify-app-links --re-verify com.kovamarketplace.app
 adb shell pm get-app-links com.kovamarketplace.app
 # www.kovadml.com: verified
 ```
 
-To test the app hand-off directly:
+To test the hand-off directly:
 
 ```bash
 adb shell am start -a android.intent.action.VIEW \
   -c android.intent.category.BROWSABLE \
-  -d "https://www.kovadml.com/share/property/prop101"
+  -d "https://www.kovadml.com/share/property/01a18151-4901-70a9-88d2-b477e4170168"
 ```
 
 > While the app is not on Play yet, a sideloaded debug build may need
 > **Settings → Apps → Kova → Open by default → Add link** before Chrome hands
 > the link over.
 
-## Flutter follow-up (not applied yet)
+## Flutter side
 
-These changes belong in `../kova-mobile-app` and are intentionally untouched.
+`../kova-mobile-app/lib/core/utils/share_links.dart` already mirrors this
+contract for the four app-supported kinds and falls back to `/explore` for
+anything else. The web-only `post` kind is deliberately not added there: the
+website maps it to a product or property link before the CTA runs.
 
-1. **Manifest intent filter.** Add this inside the `.MainActivity` element in
-   `android/app/src/main/AndroidManifest.xml`. Keep `autoVerify="true"`; do not
-   add `flutter_deeplinking_enabled=false` because the app uses go_router's
-   default deep-link handling.
-
-   ```xml
-   <intent-filter android:autoVerify="true">
-     <action android:name="android.intent.action.VIEW" />
-     <category android:name="android.intent.category.DEFAULT" />
-     <category android:name="android.intent.category.BROWSABLE" />
-     <data android:scheme="https" android:host="www.kovadml.com" android:pathPrefix="/share" />
-   </intent-filter>
-   ```
-
-2. **Map the share path to app routes.** go_router will receive
-   `/share/property/<id>`. Add a top-level redirect (or a dedicated redirecting
-   route) that strips `/share`:
-
-   ```dart
-   redirect: (context, state) {
-     final loc = state.matchedLocation;
-     if (loc.startsWith('/share/')) return loc.substring('/share'.length);
-     // …existing auth redirect…
-   }
-   ```
-
-   Property, product, agent and seller are already guest-viewable, so shared
-   links open without forcing a login. `showroom` and `invite` carry no type, so
-   resolve the merchant from the id before choosing a route. The app's merchant
-   type (`FeedType` / the public merchants `type` query) maps directly:
-
-   | Merchant type | Public showroom     | App route      |
-   | ------------- | ------------------- | -------------- |
-   | `PROPERTY`    | Agent showroom      | `/agent/:id`   |
-   | `PRODUCT`     | Seller showroom     | `/seller/:id`  |
-
-   The agent list uses `merchantListNotifierProvider('property')`; the seller
-   list uses `merchantListNotifierProvider('product')`. Send a `showroom` link
-   to `/explore` until the type lookup exists.
-
-3. **Replace the dummy share URLs.** In
-   `lib/core/constants/app_strings.dart` the `dummyPropertyUrl`,
-   `dummyProductUrl` and `dummyInviteUrl` values still point at `irent.ng`.
-   Build real links with the same contract:
-
-   ```dart
-   String shareUrl(String kind, String id) =>
-       'https://www.kovadml.com/share/$kind/$id';
-   ```
-
-   Use it in `property_detail_screen.dart`, `product_detail_screen.dart`,
-   `agent_showroom_screen.dart`, `seller_showroom_screen.dart` and
-   `invite_customer_sheet.dart`. The two showroom screens currently share
-   `https://irent.ng/showroom/<id>`; prefer `agent` for a `PROPERTY` merchant
-   and `seller` for a `PRODUCT` merchant, because the screen already knows the
-   type. Use `showroom` only when the type is unknown and resolve it first.
-
-   There is no public customer-user profile to share. The app's `/profile`
-   route is the signed-in user's own account; only merchant showrooms are
-   public.
-
-4. **iOS later.** Universal Links need an `apple-app-site-association` file
-   (`applinks` with the Apple Team ID and bundle id) at
-   `https://www.kovadml.com/.well-known/apple-app-site-association` plus the
-   Associated Domains capability. That is out of scope for the Android pass.
+The app's existing `/share/*` deep-link handling is unchanged. iOS Universal
+Links still need an `apple-app-site-association` file (Apple Team ID + bundle
+id) and the Associated Domains capability; that is out of scope for this pass.

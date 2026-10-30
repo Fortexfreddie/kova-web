@@ -6428,9 +6428,9 @@ header[id] {
   grid-template-columns: minmax(0, 1fr) minmax(0, 0.78fr);
   align-items: center;
   gap: clamp(2.5rem, 6vw, 6rem);
-  min-height: min(680px, calc(100svh - var(--nav-h)));
-  padding-top: clamp(3rem, 7vw, 6rem);
-  padding-bottom: clamp(3.5rem, 8vw, 7rem);
+  min-height: min(600px, calc(100svh - var(--nav-h)));
+  padding-top: clamp(2.5rem, 5vw, 4rem);
+  padding-bottom: clamp(3rem, 5.5vw, 4.5rem);
 }
 
 .share__copy {
@@ -6492,5 +6492,558 @@ header[id] {
 
   .share__stage .phone {
     width: min(205px, 100%);
+  }
+}
+
+/* ==========================================================================
+   SHARE DETAIL (resolved listing, product or merchant)
+   ========================================================================== */
+
+.share-detail {
+  background: var(--paper);
+  padding: clamp(1.5rem, 4vw, 3.25rem) 0 clamp(3.5rem, 6vw, 5.5rem);
+}
+
+.share-detail__card {
+  display: grid;
+  grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
+  max-width: 1080px;
+  margin-inline: auto;
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--paper-warm);
+  box-shadow: var(--shadow-soft);
+}
+
+/* The copy now sets the card height, so the preview photo no longer grows to
+   560px on every listing. It stretches to whatever the body needs. */
+.share-detail__media {
+  position: relative;
+  min-height: 320px;
+  overflow: hidden;
+  background: var(--forest);
+}
+
+.share-detail__photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.share-detail__media-badge {
+  position: absolute;
+  left: 0.9rem;
+  bottom: 0.9rem;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.9rem;
+  padding: 0.35rem 0.65rem;
+  border-radius: 6px;
+  background: rgba(18, 18, 31, 0.78);
+  color: #fff;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.share-detail__fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 1.5rem;
+  background: var(--paper-deep);
+  text-align: center;
+}
+
+.share-detail__fallback img {
+  width: min(140px, 42%);
+  height: auto;
+}
+
+.share-detail__fallback-note {
+  color: var(--muted);
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.share-detail__body {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  padding: clamp(1.35rem, 2.4vw, 1.9rem);
+}
+
+.share-detail__title {
+  margin-top: 0;
+  color: var(--ink-strong);
+  font-size: clamp(1.75rem, 2.5vw, 2.2rem);
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+}
+
+.share-detail__handle {
+  margin-top: 0.35rem;
+  color: var(--muted);
+  font-size: 0.96rem;
+  font-weight: 600;
+}
+
+.share-detail__price {
+  margin-top: 0.8rem;
+  color: var(--forest);
+  font-size: clamp(1.3rem, 1.7vw, 1.55rem);
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+}
+
+.share-detail__meta {
+  margin-top: 0.3rem;
+  color: var(--muted);
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.share-detail__lede {
+  max-width: 40rem;
+  margin-top: 0.85rem;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  line-height: 1.62;
+  white-space: pre-line;
+}
+
+.share-detail__facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-flow: row dense;
+  gap: 0.7rem 1.4rem;
+  margin-top: 1.1rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--line);
+}
+
+.share-detail__fact {
+  min-width: 0;
+}
+
+.share-detail__fact--wide {
+  grid-column: auto;
+}
+
+.share-detail__fact dt {
+  color: var(--muted);
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.share-detail__fact dd {
+  margin: 0.16rem 0 0;
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 500;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+/* --------------------------------------------------------------------------
+   Download band
+   -------------------------------------------------------------------------- */
+
+.share-detail__download {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem 2rem;
+  max-width: 1080px;
+  margin: 0.75rem auto 0;
+  padding: 1.25rem 1.5rem;
+  border-radius: 14px;
+  background: var(--forest);
+  color: var(--paper);
+}
+
+.share-detail__download-title {
+  color: rgba(247, 248, 249, 0.76);
+  font-size: 0.95rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.share-detail__download-title span {
+  color: var(--paper);
+  font-weight: 800;
+}
+
+.share-detail__download-note {
+  margin-top: 0.12rem;
+  color: rgba(247, 248, 249, 0.72);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.share-detail__download-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.55rem;
+}
+
+.share-detail__stores .store-badges__row {
+  gap: 0.5rem;
+}
+
+.share-detail__download .store-badge {
+  min-height: 3rem;
+  border-color: rgba(255, 255, 255, 0.26);
+  background: #08110a;
+}
+
+.share-detail__open {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--brand-light);
+  font-size: 0.76rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.share-detail__open:hover {
+  color: #fff;
+}
+
+/* --------------------------------------------------------------------------
+   Merchant profile
+   -------------------------------------------------------------------------- */
+
+.share-detail__card--profile {
+  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+}
+
+.share-profile__identity {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 1.4rem;
+  padding: clamp(1.6rem, 3vw, 2.4rem);
+  background: var(--forest);
+  color: var(--paper);
+}
+
+.share-profile__avatar {
+  position: relative;
+  width: clamp(84px, 9vw, 112px);
+  height: clamp(84px, 9vw, 112px);
+  flex: none;
+  border-radius: 50%;
+  background: var(--forest-deep);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18);
+}
+
+.share-profile__avatar-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+/* Same placement as the Flutter showroom row: the plan badge sits on the
+   bottom-right edge of the avatar. ELITE is gold, STANDARD is blue. */
+.share-profile__verified {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 28px;
+  height: 28px;
+}
+
+.share-profile__initials {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--forest-soft);
+  color: var(--paper);
+  font-size: 1.8rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.share-profile__role {
+  color: var(--brand-light);
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.share-profile__id .share-detail__title {
+  margin-top: 0.45rem;
+  color: var(--paper);
+  font-size: clamp(1.8rem, 2.6vw, 2.2rem);
+}
+
+.share-profile__id .share-detail__handle {
+  margin-top: 0.3rem;
+  color: rgba(247, 248, 249, 0.78);
+  font-size: 0.92rem;
+}
+
+.share-profile__stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(64px, 1fr));
+  padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.share-profile__stat {
+  display: flex;
+  min-width: 0;
+  flex-direction: column-reverse;
+  gap: 0.15rem;
+  padding-left: 1rem;
+  border-left: 1px solid var(--line);
+}
+
+.share-profile__stat:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.share-profile__stat dt {
+  color: var(--muted);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.share-profile__stat dd {
+  margin: 0;
+  color: var(--ink-strong);
+  font-size: 1.45rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.share-detail__card--profile .share-detail__facts {
+  margin-top: 0;
+  padding-top: 1.1rem;
+  border-top: 0;
+}
+
+@media (min-width: 901px) {
+  .share-detail__card--profile .share-detail__body {
+    justify-content: center;
+  }
+}
+
+@media (min-width: 721px) {
+  .share-detail__card--profile .share-detail__facts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Unavailable state
+   -------------------------------------------------------------------------- */
+
+.share-detail--unavailable .share-detail__card,
+.share-detail--unavailable .share-detail__download {
+  max-width: 720px;
+}
+
+.share-detail--unavailable .share-detail__card {
+  display: block;
+}
+
+.share-detail--unavailable .share-detail__title {
+  font-size: clamp(1.7rem, 2.6vw, 2.1rem);
+}
+
+.share-detail--unavailable .share-detail__lede {
+  max-width: 34rem;
+}
+
+/* --------------------------------------------------------------------------
+   Responsive
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 900px) {
+  .share-detail__card,
+  .share-detail__card--profile {
+    grid-template-columns: 1fr;
+  }
+
+  .share-detail__media {
+    min-height: 200px;
+    max-height: 300px;
+    aspect-ratio: 16 / 9;
+  }
+
+  .share-detail__card--profile {
+    position: relative;
+    overflow: visible;
+    border-radius: 16px;
+    margin-top: 2.75rem;
+  }
+
+  /* The avatar stands on its own above the white card; the card's top
+     corners stay rounded and the name/handle move into the white area. */
+  .share-profile__identity {
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    padding: 0 1.35rem 1.05rem;
+    background: transparent;
+    color: var(--ink);
+    text-align: center;
+  }
+
+  .share-profile__avatar {
+    width: 92px;
+    height: 92px;
+    margin-top: -46px;
+    background: var(--paper-warm);
+    box-shadow: 0 0 0 3px var(--paper-warm);
+  }
+
+  .share-profile__id {
+    margin-top: 0.8rem;
+  }
+
+  .share-profile__role {
+    color: var(--brand-dark);
+    font-size: 0.62rem;
+  }
+
+  .share-profile__id .share-detail__title {
+    margin-top: 0.3rem;
+    color: var(--ink-strong);
+    font-size: 1.65rem;
+  }
+
+  .share-profile__id .share-detail__handle {
+    margin-top: 0.15rem;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+
+  .share-detail__card--profile .share-detail__body {
+    padding-top: 0;
+  }
+
+  .share-profile__stats {
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .share-profile__verified {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+@media (max-width: 720px) {
+  .share-detail {
+    padding-top: 1rem;
+  }
+
+  .share-detail__card {
+    border-radius: 14px;
+  }
+
+  .share-detail__body {
+    padding: 1.35rem;
+  }
+
+  .share-detail__title {
+    font-size: clamp(1.6rem, 7vw, 1.95rem);
+  }
+
+  .share-detail__price {
+    margin-top: 0.6rem;
+    font-size: 1.25rem;
+  }
+
+  .share-detail__lede {
+    margin-top: 0.8rem;
+    font-size: 0.92rem;
+  }
+
+  .share-detail__facts {
+    gap: 0.75rem 1rem;
+    margin-top: 1.1rem;
+    padding-top: 0.9rem;
+  }
+
+  .share-detail__fact--wide {
+    grid-column: 1 / -1;
+  }
+
+  .share-detail__download {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 1.1rem 1.35rem;
+  }
+
+  .share-detail__download-actions {
+    align-items: stretch;
+  }
+
+  .share-detail__stores .store-badges__row {
+    display: flex;
+  }
+
+  .share-detail__stores .store-badge {
+    flex: 1 1 0;
+    justify-content: center;
+  }
+
+  .share-detail__open {
+    align-self: flex-start;
+  }
+
+  .share-profile__stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .share-profile__stat {
+    padding-left: 0.75rem;
+  }
+
+  .share-profile__stat dd {
+    font-size: 1.3rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .share-profile__stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.9rem 0;
+  }
+
+  .share-profile__stat:nth-child(odd) {
+    padding-left: 0;
+    border-left: 0;
   }
 }

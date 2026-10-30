@@ -6,10 +6,16 @@ import { site } from "@/lib/site";
  * App Links can hand them to the installed app.
  *
  * Format: https://www.kovadml.com/share/<kind>/<id>
+ *
+ * The Flutter app owns the canonical set (`ShareKind` in
+ * `lib/core/utils/share_links.dart`): property, product, agent and seller.
+ * `post`, `showroom` and `invite` are web-side kinds that resolve to one of
+ * those app routes when the server knows the underlying entity type.
  */
 export const shareKinds = [
   "property",
   "product",
+  "post",
   "agent",
   "seller",
   "showroom",
@@ -31,6 +37,7 @@ export type ShareTarget = {
 const kindLabels: Record<ShareKind, string> = {
   property: "Apartment listing",
   product: "Marketplace item",
+  post: "Kova post",
   agent: "Agent showroom",
   seller: "Seller showroom",
   showroom: "Showroom",
@@ -40,6 +47,9 @@ const kindLabels: Record<ShareKind, string> = {
 const appPaths: Record<ShareKind, (id: string) => string> = {
   property: (id) => `/property/${id}`,
   product: (id) => `/product/${id}`,
+  // The app has no generic post route. A resolved post is handed to the
+  // product or property route by `lib/share/data.ts`.
+  post: () => "/explore",
   agent: (id) => `/agent/${id}`,
   seller: (id) => `/seller/${id}`,
   // The app shares a generic showroom link today. Merchant type decides the
@@ -57,6 +67,10 @@ const safeId = /^[A-Za-z0-9_-]{1,128}$/;
 
 export function isShareKind(value: string): value is ShareKind {
   return (shareKinds as readonly string[]).includes(value);
+}
+
+export function isSafeShareId(value: string): boolean {
+  return safeId.test(value);
 }
 
 export function shareUrl(kind: ShareKind, id: string): string {
@@ -78,7 +92,7 @@ export function parseSharePath(pathname: string): ShareTarget | null {
     return null;
   }
 
-  if (!safeId.test(id)) return null;
+  if (!isSafeShareId(id)) return null;
 
   return {
     kind,
@@ -94,9 +108,13 @@ export function parseSharePath(pathname: string): ShareTarget | null {
  * link is opened inside a webview or when App Links have not been verified
  * yet. Falls back to the launch band if the app is not installed.
  */
-export function androidIntentUrl(target: ShareTarget): string {
-  const { host, pathname } = new URL(target.url);
+export function androidIntentUrlFor(targetUrl: string): string {
+  const { host, pathname, search } = new URL(targetUrl);
   const fallback = encodeURIComponent(`${site.shareOrigin}/#download`);
 
-  return `intent://${host}${pathname}#Intent;scheme=https;package=${site.androidPackage};S.browser_fallback_url=${fallback};end`;
+  return `intent://${host}${pathname}${search}#Intent;scheme=https;package=${site.androidPackage};S.browser_fallback_url=${fallback};end`;
+}
+
+export function androidIntentUrl(target: ShareTarget): string {
+  return androidIntentUrlFor(target.url);
 }
