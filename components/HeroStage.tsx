@@ -10,8 +10,32 @@ const RoomScene = dynamic(() => import("@/components/room/RoomScene"), {
   loading: () => <RoomPoster />,
 });
 
+// Same breakpoint RoomScene uses to switch on its full-detail render, so the
+// live scene and the static poster swap at the same size.
+const SCENE_MEDIA = "(min-width: 900px) and (pointer: fine)";
+
 function RoomPoster() {
-  return <div className="room-poster" role="presentation" />;
+  return (
+    <div className="room-poster">
+      <picture>
+        {/* Single-column hero boxes are wider than this square render, so they
+            get a framing of the same room instead of a hard crop. */}
+        <source
+          media="(min-width: 700px) and (max-width: 960px)"
+          srcSet="/hero/room-poster-wide.webp"
+          width={1400}
+          height={936}
+        />
+        <img
+          src="/hero/room-poster.webp"
+          width={1000}
+          height={1014}
+          alt=""
+          decoding="async"
+        />
+      </picture>
+    </div>
+  );
 }
 
 class WebGLErrorBoundary extends Component<
@@ -37,6 +61,8 @@ class WebGLErrorBoundary extends Component<
 export function HeroStage() {
   const stageRef = useRef<HTMLDivElement>(null);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [sceneAllowed, setSceneAllowed] = useState(false);
+  const [sceneReady, setSceneReady] = useState(false);
 
   useEffect(() => {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -46,6 +72,62 @@ export function HeroStage() {
 
     return () => motion.removeEventListener("change", updateMotion);
   }, []);
+
+  // The room is decorative, and its bundle (Three.js + Drei) is by far the
+  // heaviest script on the page. Phones and tablets keep the static poster and
+  // never download or execute it — only large screens with a precise pointer
+  // get the live scene, which is also where the scene renders its full detail.
+  // Data-saver connections stay on the poster too.
+  useEffect(() => {
+    const query = window.matchMedia(SCENE_MEDIA);
+    const update = () => {
+      const connection = (
+        navigator as Navigator & { connection?: { saveData?: boolean } }
+      ).connection;
+      setSceneAllowed(query.matches && !connection?.saveData);
+    };
+
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+
+  // Start the scene after the hero has painted and the main thread is idle, so
+  // it never competes with the copy or hydration on desktop.
+  useEffect(() => {
+    if (!sceneAllowed) return;
+
+    let cancelled = false;
+    let idleId: number | null = null;
+    let timeoutId: number | null = null;
+
+    const start = () => {
+      if (!cancelled) setSceneReady(true);
+    };
+
+    const supportsIdle = typeof window.requestIdleCallback === "function";
+
+    const whenIdle = () => {
+      if (supportsIdle) {
+        idleId = window.requestIdleCallback(start, { timeout: 2000 });
+      } else {
+        timeoutId = window.setTimeout(start, 1200);
+      }
+    };
+
+    if (document.readyState === "complete") {
+      whenIdle();
+    } else {
+      window.addEventListener("load", whenIdle, { once: true });
+    }
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener("load", whenIdle);
+      if (idleId !== null) window.cancelIdleCallback(idleId);
+      if (timeoutId !== null) window.clearTimeout(timeoutId);
+    };
+  }, [sceneAllowed]);
 
   const handlePointer = (event: React.PointerEvent<HTMLDivElement>) => {
     if (reducedMotion || event.pointerType !== "mouse") return;
@@ -76,7 +158,11 @@ export function HeroStage() {
         aria-label="A three-dimensional student room with a bed, desk, window and rug, surrounded by previews of the Kova app."
       >
         <WebGLErrorBoundary>
-          <RoomScene reducedMotion={reducedMotion} />
+          {sceneAllowed && sceneReady ? (
+            <RoomScene reducedMotion={reducedMotion} />
+          ) : (
+            <RoomPoster />
+          )}
         </WebGLErrorBoundary>
 
         <div className="float-layer" aria-hidden="true">

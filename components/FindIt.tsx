@@ -152,7 +152,6 @@ export function FindIt() {
                     height={item.height}
                     sizes="(max-width: 960px) 92vw, 46vw"
                     alt={item.alt}
-                    priority={index === 0}
                   />
                 </figure>
               ))}

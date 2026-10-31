@@ -956,18 +956,22 @@ header[id] {
   height: 100% !important;
 }
 
+/* Static render captured from the live 3D scene. Touch devices show this
+   instead of the WebGL canvas, and it covers the desktop scene while that
+   loads (or if WebGL fails), so the hero is never an empty box. It carries the
+   hero on phones, so it is a real <img> the browser can discover early rather
+   than a background image. */
 .room-poster {
-  background:
-    radial-gradient(
-      ellipse at 55% 58%,
-      rgba(255, 231, 190, 0.9),
-      rgba(247, 248, 249, 0) 66%
-    ),
-    radial-gradient(
-      ellipse at 50% 60%,
-      rgba(44, 155, 67, 0.08),
-      rgba(247, 248, 249, 0) 70%
-    );
+  background-color: #f7f8f9;
+  overflow: hidden;
+}
+
+.room-poster img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 50%;
 }
 
 .float-layer {

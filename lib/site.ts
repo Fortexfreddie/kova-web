@@ -1,17 +1,20 @@
 export const site = {
   name: "Kova",
   legalName: "Kova Digital Market Limited",
-  url: "https://kovadml.com",
+  // The site is served on `www` (the apex redirects here), so every canonical,
+  // Open Graph, sitemap and structured-data URL must use this host.
+  url: "https://www.kovadml.com",
   // App Links and share links must use the `www` host: the Android intent
   // filter in the Flutter app is scoped to www.kovadml.com.
   shareOrigin: "https://www.kovadml.com",
   androidPackage: "com.kovamarketplace.app",
   email: "admin@kovadml.com",
-  instagram: "https://www.instagram.com/kova_dml?stkn=MTQyb3k5aDBscmpoYg==",
-  instagramHandle: "@kova_dml",
-  facebook: "https://www.facebook.com/share/1KBqzkWorv/",
+  title: "Student Housing & Campus Marketplace in Nigeria | Kova",
   description:
-    "Kova connects students with apartments, products, vendors and everything they need around campus. Buy, sell, rent, list and discover with Kova.",
+    "Find student accommodation, furniture and campus essentials in Nigeria. Kova launches in Auchi, Edo State, and expands one campus at a time.",
+  instagram: "https://www.instagram.com/kova_dml/",
+  instagramHandle: "@kova_dml",
+  facebook: "https://www.facebook.com/people/Kova-dml/61575032373022/",
 } as const;
 
 export const nav = [

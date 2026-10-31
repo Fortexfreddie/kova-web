@@ -12,35 +12,23 @@ import { site } from "@/lib/site";
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: "Kova | Everything You Need Around Campus, In One Place",
+    default: site.title,
     template: "%s · Kova",
   },
   description: site.description,
   applicationName: "Kova",
-  keywords: [
-    "Kova",
-    "student accommodation Nigeria",
-    "campus marketplace",
-    "student apartments",
-    "Nigerian universities",
-    "student vendors",
-    "property agents",
-    "campus housing",
-  ],
   authors: [{ name: site.legalName }],
   creator: site.legalName,
   publisher: site.legalName,
-  alternates: {
-    canonical: "/",
-  },
+  // No site-wide canonical here: each page declares its own, so a future
+  // route can never accidentally canonicalise itself to the homepage.
   openGraph: {
     type: "website",
     locale: "en_NG",
     url: site.url,
     siteName: "Kova",
-    title: "Kova | Everything You Need Around Campus, In One Place",
-    description:
-      "Find apartments, discover products, connect with vendors, and get what you need to live and thrive as a student.",
+    title: site.title,
+    description: site.description,
     images: [
       {
         url: "/og.jpg",
@@ -52,9 +40,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Kova | Everything You Need Around Campus, In One Place",
-    description:
-      "Find apartments, discover products, connect with vendors, and get what you need to live and thrive as a student.",
+    title: site.title,
+    description: site.description,
     images: ["/og.jpg"],
   },
   robots: {
@@ -81,7 +68,7 @@ const organisationSchema = {
   name: "Kova",
   legalName: site.legalName,
   url: site.url,
-  logo: `${site.url}/brand/kova-logo-main.svg`,
+  logo: `${site.url}/brand/kova-logo-square.png`,
   email: site.email,
   description: site.description,
   sameAs: [site.instagram, site.facebook],

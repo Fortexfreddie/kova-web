@@ -12,29 +12,16 @@ import { Hero } from "@/components/Hero";
 import { Journey } from "@/components/Journey";
 import { Nav } from "@/components/Nav";
 import { Trust } from "@/components/Trust";
-import { faqs, site } from "@/lib/site";
+import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-const faqSchema = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  mainEntity: faqs.map((item) => ({
-    "@type": "Question",
-    name: item.q,
-    acceptedAnswer: {
-      "@type": "Answer",
-      text: item.a,
-    },
-  })),
-};
-
 const webPageSchema = {
   "@context": "https://schema.org",
   "@type": "WebPage",
-  name: "Kova | Everything You Need Around Campus, In One Place",
+  name: site.title,
   url: site.url,
   description: site.description,
   inLanguage: "en-NG",
@@ -48,10 +35,6 @@ const webPageSchema = {
 export default function HomePage() {
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
-      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(webPageSchema) }}
