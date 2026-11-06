@@ -21,11 +21,11 @@ export default function DeleteAccountPage() {
         <div className="container">
           <header className="account-delete__head">
             <h1 className="display account-delete__title">
-              Delete your Kova account
+              Account deletion
             </h1>
             <p className="body-lg">
-              We will email a 4-digit code to confirm it is you. Deleting
-              removes your profile, saved items and notification settings.
+              Confirm your email to request deletion. If your account has
+              already been deleted, no further action is needed.
             </p>
           </header>
 
