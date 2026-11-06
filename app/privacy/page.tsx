@@ -11,13 +11,18 @@ export const metadata: Metadata = {
 };
 
 const toc = [
-  { id: "overview", label: "Overview" },
-  { id: "collect", label: "What we collect" },
-  { id: "use", label: "How we use it" },
-  { id: "verification", label: "NIN verification" },
-  { id: "sharing", label: "When we share" },
-  { id: "retention", label: "Retention" },
+  { id: "public-profile", label: "Public profile" },
+  { id: "required", label: "Required information" },
+  { id: "optional", label: "Optional information" },
+  { id: "nin", label: "NIN verification" },
+  { id: "documents", label: "Document review" },
+  { id: "social-login", label: "Social login" },
+  { id: "automatic", label: "Automatic collection" },
+  { id: "transactions", label: "Transaction data" },
+  { id: "cookies", label: "Cookies" },
+  { id: "principles", label: "Principles" },
   { id: "rights", label: "Your rights" },
+  { id: "retention", label: "Retention" },
   { id: "contact", label: "Contact" },
 ];
 
@@ -29,225 +34,386 @@ export default function PrivacyPage() {
       updated="October 2026"
       toc={toc}
     >
-      <section id="overview">
-        <h2>1. Overview</h2>
+      <section id="public-profile">
+        <h2>Public profile information</h2>
         <p>
-          Kova Digital Market Limited (&ldquo;Kova&rdquo;, &ldquo;we&rdquo;,
-          &ldquo;us&rdquo;) operates the Kova mobile app and this website. This
-          policy explains how we handle personal data when you create an
-          account, browse listings, chat with a merchant, schedule an
-          inspection, make a payment or contact support.
+          While posting an announcement on the Service, you can decide to
+          provide additional personal information on yourself. For example, you
+          can decide to make available your CV or any photos of you or bearing
+          your personal information.
         </p>
         <p>
-          We collect what we need to run a trusted marketplace: enough to
-          identify you, connect you with the right people, keep payments on
-          record and prevent fraud. We do not sell personal data.
+          You acknowledge that by providing your personal data in the
+          announcement you are making such data publicly available. In
+          addition, you acknowledge and agree that we will make public some
+          personal data from your profile to provide the Service — it will
+          enable us to facilitate communication and transactions between the
+          users.
         </p>
         <aside className="legal__callout">
-          <strong>Who can use Kova?</strong>
+          <strong>Privacy warning.</strong>
           <p>
-            You must be at least 18 years old and legally able to enter into a
-            binding agreement to create an account.
+            You should carefully consider risks associated with the fact that
+            you make certain information — in particular, your phone number,
+            address, photos, passport and financial details or exact location —
+            publicly available.
           </p>
         </aside>
       </section>
 
-      <section id="collect">
-        <h2>2. What we collect</h2>
-        <h3>Information you give us</h3>
-        <ul>
-          <li>Full name, phone number, email address and account credentials.</li>
-          <li>Your selected location — city, state or region.</li>
-          <li>
-            Social sign-in details where you use Google, Facebook or Apple,
-            such as your name, email address, profile image and provider ID.
-          </li>
-          <li>
-            Optional profile details, profile photo and any information you put
-            into a listing, announcement or message.
-          </li>
-          <li>
-            Where verification applies: your National Identification Number
-            (NIN), the legal name attached to it, and identity documents you
-            submit.
-          </li>
-        </ul>
-
-        <h3>Information collected automatically</h3>
-        <ul>
-          <li>
-            Device and connection data such as language settings, IP address,
-            time zone, device type and model, operating system, internet
-            service provider and hardware identifiers.
-          </li>
-          <li>
-            Usage data — the features you use, how often you use them and how
-            long you spend in the app.
-          </li>
-          <li>
-            Approximate or user-selected location. We do not collect precise GPS
-            location unless you explicitly grant permission for a feature that
-            needs it.
-          </li>
-          <li>Cookies and similar technologies on kovadml.com.</li>
-        </ul>
-
-        <h3>Transaction information</h3>
+      <section id="required">
+        <h2>Required information</h2>
         <p>
-          Payments are processed by our payment provider, Paystack. We do not
-          store full card numbers. We may receive transaction data such as the
-          date, time, amount, payment method and status, and we keep a receipt
-          and reference in your transaction history.
+          To use Kova Digital Market Limited, you must provide the following
+          information:
         </p>
+        <ul>
+          <li>Full name</li>
+          <li>Phone number</li>
+          <li>Email address</li>
+          <li>Account password / credentials</li>
+          <li>Selected location (city, state, or region)</li>
+          <li>
+            Authentication method (Google / Facebook / Apple sign-in, where
+            used)
+          </li>
+        </ul>
       </section>
 
-      <section id="use">
-        <h2>3. How we use your data</h2>
+      <section id="optional">
+        <h2>Optional / conditional information</h2>
+        <p>
+          The following information may be optional or required depending on
+          your verification status:
+        </p>
         <ul>
-          <li>To create and secure your account and verify your identity.</li>
           <li>
-            To show relevant listings and products, and to connect you with
-            agents and vendors.
+            NIN verification details (required for verified status or to access
+            restricted features)
           </li>
-          <li>To enable in-app chat, inspection scheduling and support.</li>
-          <li>To process payments and maintain receipts and transaction records.</li>
+          <li>Profile photo</li>
           <li>
-            To prevent fraud, investigate reports, enforce our terms and keep
-            the marketplace safe.
+            Additional identity documents (if requested for verification
+            purposes)
           </li>
-          <li>To improve the app and understand how features are used.</li>
-          <li>To meet legal, tax and regulatory obligations.</li>
+          <li>Any information needed depending on verification status</li>
         </ul>
-        <p>
-          We rely on your consent, the performance of our agreement with you,
-          our legitimate interests in operating a safe marketplace, and legal
-          obligations, as applicable under Nigerian data protection law.
-        </p>
-      </section>
-
-      <section id="verification">
-        <h2>4. NIN verification and document review</h2>
-        <p>
-          On eligible merchant plans, Kova may verify your identity using your
-          National Identification Number issued by the National Identity
-          Management Commission (NIMC). Verification may cover your NIN, the
-          legal name on it, whether it matches your account details, date of
-          birth, address, gender and phone number, and other information NIMC
-          or an authorised verification provider returns.
-        </p>
-        <p>
-          We use this to confirm identity, support trust and badge eligibility,
-          prevent fraud and comply with the law. We may share your NIN and
-          related information with NIMC or authorised verification providers,
-          who may process data outside Nigeria under appropriate safeguards.
-        </p>
-        <p>
-          When you upload an identification document, automated tools provided
-          by Dikript and other service providers may review image quality,
-          consistency and signs of manipulation. You can ask for a manual review
-          if a document is flagged or rejected.
-        </p>
         <aside className="legal__callout">
-          <strong>Public information warning.</strong>
+          <strong>Note.</strong>
           <p>
-            Listings, announcements and profile details can be seen by other
-            users. Think carefully before making your phone number, address,
-            photos or financial details public.
+            We may limit access to certain features based on your verification
+            status or the information you choose to provide.
           </p>
         </aside>
       </section>
 
-      <section id="sharing">
-        <h2>5. When we share data</h2>
-        <p>We share personal data only where it is needed to run Kova:</p>
+      <section id="nin">
+        <h2>NIN-based identity verification</h2>
+        <p>
+          Kova Digital Market Limited may verify your identity using your
+          National Identification Number (NIN) issued by the National Identity
+          Management Commission (NIMC).
+        </p>
+        <p>We may verify:</p>
         <ul>
-          <li>
-            With the agent, vendor or user you choose to contact or transact
-            with, as part of that interaction.
-          </li>
-          <li>
-            With NIMC and authorised identity-verification providers for NIN
-            checks.
-          </li>
-          <li>
-            With Paystack and other payment providers to process payments and
-            maintain receipts.
-          </li>
-          <li>
-            With service providers who host, secure, analyse or support the
-            platform, under contractual safeguards.
-          </li>
-          <li>
-            With law enforcement, regulators or courts where required by law, or
-            to protect users and the platform.
-          </li>
-          <li>
-            As part of a merger, acquisition or transfer of the business, subject
-            to this policy.
-          </li>
+          <li>National Identification Number (NIN)</li>
+          <li>Full legal name on NIN</li>
+          <li>Whether the name matches the account registration details</li>
+          <li>Date of birth</li>
+          <li>Address</li>
+          <li>Gender</li>
+          <li>Phone number</li>
+          <li>Other information associated with your NIN that NIMC may provide</li>
         </ul>
-        <p>We do not sell your personal data.</p>
+
+        <h3>This verification may be used for:</h3>
+        <ul>
+          <li>Identity verification and authentication</li>
+          <li>Credibility and trust scoring</li>
+          <li>Fraud prevention and detection</li>
+          <li>Account security</li>
+          <li>Verified badge eligibility</li>
+          <li>Compliance with legal and regulatory requirements</li>
+        </ul>
+
+        <p>
+          We may share your NIN and related information with NIMC or authorized
+          third-party verification service providers to validate your identity
+          with governmental sources. These service providers may process or
+          store your data outside of the borders of your country in accordance
+          with appropriate data protection safeguards.
+        </p>
       </section>
 
-      <section id="retention">
-        <h2>6. How long we keep it</h2>
+      <section id="documents">
+        <h2>Automated document review</h2>
         <p>
-          We keep personal data for as long as your account is active and for
-          as long afterwards as we reasonably need it to meet legal obligations,
-          resolve disputes, prevent fraud and enforce our agreements. Specific
-          examples:
+          When you upload an identification document for verification purposes
+          — such as posting in restricted categories, recovering your account,
+          or accessing certain features — we may use automated tools powered by
+          artificial intelligence (AI) to assess and moderate the submitted
+          content. These tools are provided by Dikript and other service
+          providers and may process your data outside your country, subject to
+          appropriate safeguards under Google&apos;s Data Processing Terms.
+        </p>
+        <p>
+          The AI system analyzes image quality, content consistency, and
+          potential manipulation to help ensure authenticity and safety. We
+          retain documents only as long as needed for verification or to meet
+          legal requirements.
+        </p>
+        <aside className="legal__callout">
+          <strong>Your right.</strong>
+          <p>
+            You have the right to request a manual review if your document is
+            flagged or rejected by the AI system. Please contact support if you
+            wish to exercise this right.
+          </p>
+        </aside>
+      </section>
+
+      <section id="social-login">
+        <h2>Social login services</h2>
+
+        <h3>Sign in with Google</h3>
+        <p>
+          When you log in with Google, we get your name, email address, profile
+          picture and Google ID. We use your personal data from Google in
+          accordance with this Privacy Policy.
+        </p>
+
+        <h3>Sign in with Facebook</h3>
+        <p>
+          When you decide to log in using Facebook/Meta, we get personal data
+          from your Facebook account. This includes your profile image, name,
+          and Facebook ID. Unless you opt-out on the Facebook Login screen, we
+          will also collect other data, such as email address.
+        </p>
+
+        <h3>Sign in with Apple</h3>
+        <p>
+          When you decide to log in with Apple, we get Apple ID, name and email
+          from your account. You can use Hide My Email function during signing
+          in with Apple, and it will create and share a unique, random email
+          address that will forward our messages to your personal email.
+        </p>
+      </section>
+
+      <section id="automatic">
+        <h2>Data we collect automatically</h2>
+
+        <h3>Data about how you found us</h3>
+        <p>
+          We collect data about your referring URL (that is, the place on the
+          Web where you were when you tapped on our ad).
+        </p>
+
+        <h3>Device and location data</h3>
+        <p>
+          Device Data: We collect data from your device including language
+          settings, IP address, time zone, type and model of device, device
+          settings, operating system, Internet service provider, mobile
+          carrier, hardware ID, and Meta ID.
+        </p>
+        <p>
+          <strong>Location Data:</strong>
         </p>
         <ul>
           <li>
-            Hashed email address and phone number may be kept after account
-            deletion for fraud prevention.
+            User-selected location input (city, state, or region you provide)
           </li>
           <li>
-            NIN verification records and identification documents are kept in
-            line with Nigerian regulatory requirements and only as long as
-            needed for verification or legal compliance.
+            Approximate location data submitted by you when creating listings
+            or updating your profile
           </li>
-          <li>Transaction records are kept for the period required by Nigerian law.</li>
+        </ul>
+        <p>
+          <strong>We use location information for:</strong>
+        </p>
+        <ul>
+          <li>Localized listings and search results</li>
+          <li>Search relevance based on your area</li>
+          <li>Fraud prevention and detection</li>
+          <li>Platform operations and security</li>
+          <li>Compliance with regional regulations</li>
+        </ul>
+        <p>
+          <strong>
+            We do not automatically collect precise GPS location data unless you
+            explicitly grant permission for specific features that require it.
+          </strong>
+        </p>
+
+        <h3>Usage data</h3>
+        <p>
+          We record how you interact with our Service. For example, we log the
+          features and content you interact with, how often you use the
+          Service, how long you are on the Service, and what sections you use.
+        </p>
+      </section>
+
+      <section id="transactions">
+        <h2>Transaction data</h2>
+        <p>
+          When you make payments through the Service, you need to provide
+          financial account data to our third-party service providers. We do
+          not collect or store full credit card number data, though we may
+          receive credit card-related data, data about the transaction,
+          including: date, time and amount of the transaction, the type of
+          payment method used.
+        </p>
+      </section>
+
+      <section id="cookies">
+        <h2>Cookies and similar technologies</h2>
+        <p>
+          We use cookies and similar technologies to collect certain data to
+          enhance your experience and improve the functionality of our Service.
+          For more details about cookies and how we use them, please see our
+          Cookies Policy.
+        </p>
+      </section>
+
+      <section id="principles">
+        <h2>Data protection principles</h2>
+        <p>
+          In our data protection practices we strive, in particular, to provide
+          that personal data is:
+        </p>
+        <ul>
           <li>
-            Information about blocked accounts is kept for security and fraud
-            prevention.
+            Processed in accordance with specific, legitimate and lawful
+            purpose consented to by you
+          </li>
+          <li>
+            Adequate, accurate and without prejudice to the dignity of human
+            person
+          </li>
+          <li>Stored only for the period within which it is reasonably needed</li>
+          <li>
+            Secured against reasonably foreseeable hazards and breaches such as
+            theft, cyberattack, viral attack, dissemination, manipulations of
+            any kind, damage by rain, fire or exposure to other natural
+            elements
           </li>
         </ul>
       </section>
 
       <section id="rights">
-        <h2>7. Your rights</h2>
+        <h2>Your privacy rights</h2>
+
+        <h3>
+          Accessing / reviewing / updating / correcting your personal data
+        </h3>
         <p>
-          Subject to applicable law, you can ask to access, review, correct or
-          delete your personal data, object to or restrict certain processing,
-          and request a copy of the data we hold about you. You can update much
-          of your information in the app&apos;s settings.
+          You may review, edit, or change the personal data that you had
+          previously provided to Kova Digital Market Limited in the settings
+          section in the app.
         </p>
         <p>
-          You can also object to automated decisions that affect your account,
-          such as automated identity checks or fraud screening, and ask for a
-          review. If you are unhappy with our response, you may complain to a
-          competent data protection authority.
+          You may also request a copy of your personal data collected during
+          your use of the Service.
+        </p>
+
+        <h3>Deleting your personal data</h3>
+        <p>
+          You can request erasure of your personal data by sending us an email
+          at <a href={`mailto:${site.email}`}>{site.email}</a>.
         </p>
         <p>
-          To exercise any of these rights, email{" "}
-          <a href={`mailto:${site.email}`}>{site.email}</a>. We may need to
-          confirm your identity before acting. Some data may be retained where
-          the law requires it, and we will explain if that applies.
+          When you request deletion of your personal data, we will use
+          reasonable efforts to honor your request. In some cases, we may be
+          legally required to keep some of the data for a certain time; in such
+          event, we will fulfill your request after we have complied with our
+          obligations.
         </p>
+
+        <h3>Objecting to or restricting the use of your personal data</h3>
+        <p>
+          You can ask us to stop using all or some of your personal data or
+          limit our use thereof (including for direct marketing purposes and AI
+          processing).
+        </p>
+
+        <h3>
+          The right to lodge a complaint with supervisory authority
+        </h3>
+        <p>
+          We would love you to contact us directly, so we could address your
+          concerns. Nevertheless, you have the right to lodge a complaint with
+          a competent data protection supervisory authority.
+        </p>
+
+        <h3>Objecting to processing made through automated means</h3>
+        <p>
+          If your Account is identified as suspicious through automated
+          decision-making (including automated identity verification or fraud
+          detection), it may be blocked to ensure the safety and integrity of
+          our platform. You have the right to object to this processing at any
+          time by contacting us. Additionally, you may request a review of any
+          automated decisions impacting your Account.
+        </p>
+
+        <aside className="legal__callout">
+          <p>
+            To exercise any of your privacy rights, please send a request to{" "}
+            <a href={`mailto:${site.email}`}>{site.email}</a>
+          </p>
+        </aside>
+      </section>
+
+      <section id="retention">
+        <h2>Data retention</h2>
+        <p>
+          We will store your personal data for as long as it is reasonably
+          necessary for achieving the purposes set forth in this Privacy Policy
+          (including providing the Service to you), which includes (but is not
+          limited to) the period during which you have a Kova Digital Market
+          Limited account.
+        </p>
+        <p>
+          We will also retain and use your personal data as necessary to comply
+          with our legal obligations, resolve disputes, and enforce our
+          agreements. Specific retention periods:
+        </p>
+        <ul>
+          <li>
+            Hashed email address and phone number: Retained after account
+            deletion for fraud prevention
+          </li>
+          <li>
+            NIN verification records: Retained in accordance with Nigerian
+            regulatory requirements
+          </li>
+          <li>
+            Identification documents: Retained for the period required by law
+            or as long as necessary for verification purposes
+          </li>
+          <li>
+            Transaction records: Retained for the period required by Nigerian
+            law
+          </li>
+          <li>
+            Account blocking information: Retained for security and fraud
+            prevention purposes
+          </li>
+        </ul>
       </section>
 
       <section id="contact">
-        <h2>8. Contact</h2>
-        <p>
-          Questions about this policy or your data? Email{" "}
-          <a href={`mailto:${site.email}`}>{site.email}</a> or write to Kova
-          Digital Market Limited, Asaba, Delta State, Nigeria.
-        </p>
-        <p>
-          We may update this policy as the product develops. Material changes
-          will be reflected on this page and, where appropriate, in the app.
-        </p>
+        <h2>Contact information</h2>
+        <ul>
+          <li>
+            Email: <a href="mailto:support@kovadml.com">support@kovadml.com</a>
+          </li>
+          <li>Location: Warri, Delta State, Nigeria</li>
+          <li>
+            Data Protection Officer:{" "}
+            <a href="mailto:isaiahjennifer73@gmail.com">
+              isaiahjennifer73@gmail.com
+            </a>
+          </li>
+        </ul>
       </section>
     </LegalLayout>
   );

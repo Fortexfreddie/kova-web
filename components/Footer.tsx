@@ -26,6 +26,7 @@ const columns = [
     links: [
       { label: "Privacy policy", href: "/privacy/" },
       { label: "Terms & conditions", href: "/terms/" },
+      { label: "Delete account", href: "/account/delete/" },
       { label: "Safety guidelines", href: "/#trust" },
     ],
   },
