@@ -1,8 +1,8 @@
 # Share links, social previews and Android App Links
 
-Kova share links are ordinary `https://` links that also open the Android
-app. They live on the `www` host so the app's App Links intent filter matches
-them exactly.
+Kova share links are ordinary `https://` links that also open the app. They
+live on the `www` host, which is registered for both Android App Links (intent
+filter) and iOS Universal Links (Associated Domains).
 
 ## URL contract
 
@@ -45,6 +45,7 @@ exactly, and the app's intent filter is scoped to `www.kovadml.com`.
 | `components/ShareImage.tsx`                             | Client-side image-error fallback after the server HEAD check            |
 | `lib/share.ts`                                          | URL builder, parser, safe ID validation and Android intent helper       |
 | `public/.well-known/assetlinks.json`                    | Android Digital Asset Links file                                        |
+| `public/.well-known/apple-app-site-association`         | iOS Universal Links file (JSON via a `vercel.json` header)              |
 | `app/globals.css`                                       | `share__*` and `share-detail__*` styles                                 |
 
 The site must run on a **server runtime** (Vercel Node functions or any Next.js
@@ -159,11 +160,54 @@ production file.
 Android caches the file. On Android 14 and below, reinstall the app to pick up a
 change; on Android 15+ the system re-verifies periodically (up to 7 days).
 
+## iOS Universal Links
+
+`public/.well-known/apple-app-site-association` is served at:
+
+```
+https://www.kovadml.com/.well-known/apple-app-site-association
+```
+
+Apple requires the exact filename (no `.json` extension), a `200`,
+`Content-Type: application/json` and **no redirect**. Vercel would otherwise
+send `application/octet-stream` for an extensionless file, so `vercel.json`
+sets the header for this path only.
+
+The file binds `/share/*` to the iOS bundle:
+
+```json
+{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appIDs": ["88PZ3XH8W9.com.kovamarketplace.app"],
+        "components": [{ "/": "/share/*" }]
+      }
+    ]
+  }
+}
+```
+
+The app side is the `com.apple.developer.associated-domains` entitlement in
+`ios/Runner/Runner.entitlements` (`applinks:www.kovadml.com`), which the
+`Kova App Store` provisioning profile already permits. The Dart router needs
+no change: `appRedirect` and `ShareLinks.resolve` map the share URL onto the
+same `/property/:id`, `/product/:id`, `/agent/:id` and `/seller/:id` routes
+used by Android.
+
+Apple fetches the file through its own CDN and caches it, so a freshly
+installed build may take a short while to honour links after a change.
+
 ## Verify after deploy
 
 ```bash
 # App Links
 curl -i https://www.kovadml.com/.well-known/assetlinks.json
+# 200, application/json, no Location header
+
+# Universal Links (iOS)
+curl -i https://www.kovadml.com/.well-known/apple-app-site-association
 # 200, application/json, no Location header
 
 # Crawler-style metadata (not a browser-only check)
@@ -208,5 +252,5 @@ anything else. The web-only `post` kind is deliberately not added there: the
 website maps it to a product or property link before the CTA runs.
 
 The app's existing `/share/*` deep-link handling is unchanged. iOS Universal
-Links still need an `apple-app-site-association` file (Apple Team ID + bundle
-id) and the Associated Domains capability; that is out of scope for this pass.
+Links use the same contract through the Associated Domains entitlement and the
+`apple-app-site-association` file described above.
