@@ -45,7 +45,7 @@ exactly, and the app's intent filter is scoped to `www.kovadml.com`.
 | `components/ShareImage.tsx`                             | Client-side image-error fallback after the server HEAD check            |
 | `lib/share.ts`                                          | URL builder, parser, safe ID validation and Android intent helper       |
 | `public/.well-known/assetlinks.json`                    | Android Digital Asset Links file                                        |
-| `public/.well-known/apple-app-site-association`         | iOS Universal Links file (JSON via a `vercel.json` header)              |
+| `public/.well-known/apple-app-site-association`         | iOS Universal Links file                                                |
 | `app/globals.css`                                       | `share__*` and `share-detail__*` styles                                 |
 
 The site must run on a **server runtime** (Vercel Node functions or any Next.js
@@ -168,10 +168,13 @@ change; on Android 15+ the system re-verifies periodically (up to 7 days).
 https://www.kovadml.com/.well-known/apple-app-site-association
 ```
 
-Apple requires the exact filename (no `.json` extension), a `200`,
-`Content-Type: application/json` and **no redirect**. Vercel would otherwise
-send `application/octet-stream` for an extensionless file, so `vercel.json`
-sets the header for this path only.
+Apple requires the exact filename (no `.json` extension), HTTPS and **no
+redirect**; it does not require a particular origin content type. Next serves
+extensionless files from `public/` as `application/octet-stream`, and a
+`vercel.json` header rule does not override that because the framework's static
+handler sets the header. This is harmless: Apple's CDN fetches the file, parses
+it, and serves its cached copy as `application/json`, reporting
+`Apple-Origin-Format: json`.
 
 The file binds `/share/*` to the iOS bundle:
 
@@ -208,7 +211,11 @@ curl -i https://www.kovadml.com/.well-known/assetlinks.json
 
 # Universal Links (iOS)
 curl -i https://www.kovadml.com/.well-known/apple-app-site-association
-# 200, application/json, no Location header
+# 200, no Location header
+
+# What Apple's CDN serves to devices (iOS 14+ reads this copy, not the origin)
+curl -s https://app-site-association.cdn-apple.com/a/v1/www.kovadml.com
+# Expect Apple-Origin-Format: json and the same appIDs on a 200
 
 # Crawler-style metadata (not a browser-only check)
 curl -sL -A "facebookexternalhit/1.1" \
