@@ -1,0 +1,16 @@
+{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appIDs": ["88PZ3XH8W9.com.kovamarketplace.app"],
+        "components": [
+          {
+            "/": "/share/*",
+            "comment": "Kova share links open the matching app screen"
+          }
+        ]
+      }
+    ]
+  }
+}
