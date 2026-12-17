@@ -10,11 +10,12 @@ import styles from "./Showroom.module.css";
 
 export function PostDetail({ post, from }: { post: ResolvedPostShare; from?: string }) {
   const backHref = showroomReturnPath(from, post.merchantId) ?? (post.merchantId ? showroomPath(post.postType === "PROPERTY" ? "agent" : "seller", post.merchantId) : "/");
+  const backLabel = backHref.includes("/search/") ? "Back to search" : backHref.includes("/category/") ? "Back to category" : post.merchantId ? "Back to showroom" : "Back to Kova";
   const isProduct = post.postType === "PRODUCT";
   const stockKnown = isProduct && post.quantity !== null;
   const unavailable = stockKnown && post.quantity! <= 0;
   return (
-    <ShowroomShell backHref={backHref} backLabel={post.merchantId ? "Back to showroom" : "Back to Kova"}>
+    <ShowroomShell backHref={backHref} backLabel={backLabel}>
       <ShareAppLinks appUrl={post.appUrl} />
       <article className={styles.detailLayout} data-capture-post={post.id}>
         <MediaGallery key={post.id} media={post.media} title={post.title} />

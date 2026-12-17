@@ -728,10 +728,12 @@ export async function getMerchantPosts(
   id: string,
   page = 1,
   query = "",
+  limit = 20,
 ): Promise<MerchantPostsResult> {
   if (!isSafeShareId(id)) return { status: "error" };
   const safePage = Number.isSafeInteger(page) && page > 0 ? Math.min(page, 10000) : 1;
-  const params = new URLSearchParams({ page: String(safePage), limit: "20" });
+  const safeLimit = Number.isSafeInteger(limit) && limit > 0 ? Math.min(limit, 50) : 20;
+  const params = new URLSearchParams({ page: String(safePage), limit: String(safeLimit) });
   if (query.trim()) params.set("q", query.trim().slice(0, 120));
   const result = await fetchApi(
     `/public/merchants/${encodeURIComponent(id)}/posts?${params}`,
@@ -767,6 +769,52 @@ export async function getMerchantPosts(
     page: safePage,
     hasNext: data.hasNext === true && posts.length > 0,
   };
+}
+
+export function merchantPostCategory(post: MerchantPost): string {
+  return post.category || (post.type === "PROPERTY" ? "Properties" : "Products");
+}
+
+/** The public API has no category filter yet. Scan merchant-scoped list pages,
+ * not post-detail endpoints, until this category page and one lookahead item
+ * are known. Never return a truncated scan as a complete category.
+ */
+export async function getMerchantCategoryPosts(
+  id: string,
+  category: string,
+  page = 1,
+  query = "",
+): Promise<MerchantPostsResult> {
+  const safePage = Number.isSafeInteger(page) && page > 0 ? Math.min(page, 10000) : 1;
+  const offset = (safePage - 1) * 20;
+  const matches: MerchantPost[] = [];
+  const seen = new Set<string>();
+  const target = category.trim().replace(/\s+/g, " ").toLowerCase();
+  if (!isSafeShareId(id) || !target || target.length > 120) return { status: "error" };
+
+  // Bound upstream work. Reaching the guard is an explicit load error, not a
+  // false empty state. A native API category filter can replace this scan later.
+  for (let apiPage = 1; apiPage <= 50; apiPage += 1) {
+    const result = await getMerchantPosts(id, apiPage, query, 50);
+    if (result.status !== "ok") return result;
+    let added = 0;
+    for (const post of result.posts) {
+      if (seen.has(post.id)) continue;
+      seen.add(post.id);
+      added += 1;
+      if (merchantPostCategory(post).toLowerCase() === target) matches.push(post);
+    }
+    if (result.posts.length > 0 && added === 0) return { status: "error" };
+    if (matches.length > offset + 20 || !result.hasNext) {
+      return {
+        status: "ok",
+        posts: matches.slice(offset, offset + 20),
+        page: safePage,
+        hasNext: matches.length > offset + 20,
+      };
+    }
+  }
+  return { status: "error" };
 }
 
 /**

@@ -67,6 +67,32 @@ test("return links preserve only local same-merchant search/page context", () =>
   }
 });
 
+test("search and category return links preserve only validated merchant context", () => {
+  const { navigation } = loadShareModules();
+  const category = "Phones & Accessories";
+  const search = navigation.showroomSearchPath("seller", merchantId, { q: "Phone", page: 2 }, category);
+  assert.equal(search, `/share/seller/${merchantId}/search/?category=Phones+%26+Accessories&q=Phone&page=2`);
+  assert.equal(navigation.showroomReturnPath(`${search}&bad=value`, merchantId), search);
+  const categoryPath = navigation.showroomCategoryPath("seller", merchantId, category, 3);
+  assert.equal(categoryPath, `/share/seller/${merchantId}/category/Phones%20%26%20Accessories/?page=3`);
+  assert.equal(navigation.showroomReturnPath(`${categoryPath}&q=ignored`, merchantId), categoryPath);
+  for (const path of [
+    `/share/product/${merchantId}/search/`,
+    `/share/seller/wrong/search/`,
+    `/share/seller/${merchantId}/category/%ZZ/`,
+    `/share/seller/${merchantId}/search/extra/`,
+    `https://evil.example${search}`,
+  ]) assert.equal(navigation.showroomReturnPath(path, merchantId), null);
+  assert.equal(navigation.parseShowroomCategory([category]), null);
+  assert.equal(navigation.parseShowroomCategory(".."), null);
+  assert.equal(navigation.parseShowroomCategory("x".repeat(121)), null);
+  assert.equal(navigation.parseShowroomCategory("Phones\n"), null);
+  assert.equal(navigation.parseShowroomCategory(" Home   Appliances "), "Home Appliances");
+  assert.equal(navigation.parseShowroomCategorySegment("Phones%20%26%20Accessories"), category);
+  assert.equal(navigation.parseShowroomCategorySegment("Home Appliances"), "Home Appliances");
+  assert.equal(navigation.parseShowroomCategorySegment("%ZZ"), null);
+});
+
 test("kobo formatting retains fractional amounts", () => {
   const { data } = loadShareModules();
   assert.equal(data.formatKobo(30000000), "₦300,000");
@@ -106,6 +132,60 @@ test("empty pages do not perpetuate a stale hasNext value", async () => {
   assert.equal(result.status, "ok");
   assert.equal(result.posts.length, 0);
   assert.equal(result.hasNext, false);
+});
+
+test("category pages reach matches after the first upstream page and retain search scope", async () => {
+  const requests = [];
+  const { data } = loadShareModules(async (url) => {
+    requests.push(url);
+    const page = Number(new URL(url).searchParams.get("page"));
+    const posts = page === 1
+      ? Array.from({ length: 50 }, (_, i) => ({ ...product, id: `other-${i}`, category: "Appliances" }))
+      : Array.from({ length: 3 }, (_, i) => ({ ...product, id: `phone-${i}` }));
+    return json({ data: posts, hasNext: page === 1 });
+  });
+  const result = await data.getMerchantCategoryPosts(merchantId, "Phones", 1, " Phone ");
+  assert.equal(result.status, "ok");
+  assert.equal(result.posts.length, 3);
+  assert.equal(result.hasNext, false);
+  assert.equal(requests.length, 2);
+  assert.ok(requests.every(url => url.includes(`/public/merchants/${merchantId}/posts?`) && url.includes("limit=50&q=Phone")));
+  assert.equal(result.posts[0].id, "phone-0");
+});
+
+test("category pagination counts matching posts, not mixed upstream pages", async () => {
+  const { data } = loadShareModules(async (url) => {
+    const page = Number(new URL(url).searchParams.get("page"));
+    return json({
+      data: Array.from({ length: page === 1 ? 50 : 30 }, (_, i) => ({
+        ...product, id: `post-${page}-${i}`, category: i % 2 === 0 ? "Phones" : "Appliances",
+      })),
+      hasNext: page === 1,
+    });
+  });
+  const first = await data.getMerchantCategoryPosts(merchantId, "Phones");
+  const second = await data.getMerchantCategoryPosts(merchantId, "Phones", 2);
+  assert.equal(first.posts.length, 20);
+  assert.equal(first.hasNext, true);
+  assert.equal(second.posts.length, 20);
+  assert.equal(second.hasNext, false);
+  const ids = [...first.posts, ...second.posts].map(post => post.id);
+  assert.equal(new Set(ids).size, 40);
+  assert.ok([...first.posts, ...second.posts].every(post => post.category === "Phones"));
+});
+
+test("category scans fail honestly on partial failures, repeated pages, or work limits", async () => {
+  for (const mode of ["failure", "repeated", "limit"]) {
+    const { data } = loadShareModules(async (url) => {
+      const page = Number(new URL(url).searchParams.get("page"));
+      if (mode === "failure" && page > 1) return json({}, 503);
+      return json({ data: [{ ...product, id: mode === "repeated" ? postId : `post-${page}`, category: "Other" }], hasNext: true });
+    });
+    assert.equal((await data.getMerchantCategoryPosts(merchantId, "Phones")).status, "error");
+  }
+  const { data } = loadShareModules();
+  assert.equal((await data.getMerchantCategoryPosts("../bad", "Phones")).status, "error");
+  assert.equal((await data.getMerchantCategoryPosts(merchantId, " ")).status, "error");
 });
 
 test("merchant reads retry a transient failure once, but never invalid IDs", async () => {

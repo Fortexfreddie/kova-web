@@ -4,40 +4,33 @@ import type { ReactNode } from "react";
 import { Icon } from "./Icons";
 import styles from "./Showroom.module.css";
 
-export function ShowroomShell({ children, backHref, backLabel = "Back to showroom", name, pendingBack = false }: {
+export function ShowroomShell({ children, backHref, backLabel = "Back to showroom", name, pendingBack = false, backIconOnly = false, searchPage = false, headerContent }: {
   children: ReactNode;
   backHref?: string;
   backLabel?: string;
   name?: string;
   pendingBack?: boolean;
+  backIconOnly?: boolean;
+  searchPage?: boolean;
+  headerContent?: ReactNode;
 }) {
   return (
-    <div className={styles.shell}>
-      <header className={styles.header}>
+    <div className={`${styles.shell}${searchPage ? ` ${styles.searchPage}` : ""}`}>
+      {backHref || pendingBack ? <header className={`${styles.header}${searchPage ? ` ${styles.searchHeader}` : ""}`}>
         <div className={styles.headerInner}>
           {backHref ? (
-            <Link href={backHref} prefetch={false} className={styles.backLink}>
-              <Icon name="arrow-left" /><span>{backLabel}</span>
+            <Link href={backHref} prefetch={false} className={backIconOnly ? styles.iconLink : styles.backLink} aria-label={backLabel}>
+              <span className={styles.categoryArrow} aria-hidden="true"><Icon name="arrow-left" width="15" height="15" /></span><span className={backIconOnly ? styles.srOnly : undefined}>{backLabel}</span>
             </Link>
           ) : pendingBack ? (
-            <span className={styles.backLink} aria-hidden="true">
-              <Icon name="arrow-left" />
-              <span className={`${styles.skeleton} ${styles.loadingBack}`} />
+            <span className={backIconOnly ? styles.iconLink : styles.backLink} aria-hidden="true">
+              <span className={`${styles.categoryArrow} ${styles.skeleton}`} />
+              {backIconOnly ? null : <span className={`${styles.skeleton} ${styles.loadingBack}`} />}
             </span>
-          ) : (
-            <Link href="/" aria-label="Kova home" className={styles.brand}>
-              <img src="/brand/kova-logo-main.svg" alt="Kova" width="102" height="24" />
-            </Link>
-          )}
-          {backHref || pendingBack ? (
-            <Link href="/" aria-label="Kova home" className={styles.brand}>
-              <img src="/brand/kova-logo-main.svg" alt="Kova" width="88" height="21" />
-            </Link>
-          ) : (
-            <Link href="/#download" className={styles.headerApp}>Discover Kova <Icon name="arrow-right" width="15" height="15" /></Link>
-          )}
+          ) : null}
+          {headerContent}
         </div>
-      </header>
+      </header> : null}
       <main id="main" className={styles.main}>{children}</main>
       <footer className={styles.footer}>
         <span>{name || "Kova showroom"}</span>

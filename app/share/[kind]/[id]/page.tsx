@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 
 import { ShareDetail } from "@/components/ShareDetail";
 import { resolveShare } from "@/lib/share/data";
 import { buildShareMetadata } from "@/lib/share/metadata";
-import { parseShowroomQuery, type ShareSearchParams } from "@/lib/share/navigation";
+import { parseShowroomQuery, showroomSearchPath, type ShareSearchParams } from "@/lib/share/navigation";
 import { MerchantShowroom } from "@/components/showroom/MerchantShowroom";
 import { PostDetail } from "@/components/showroom/PostDetail";
 
@@ -27,7 +28,9 @@ export default async function ShareDetailPage({ params, searchParams }: SharePag
 
   if (share.status === "ok") {
     if (share.entity === "merchant") {
-      return <MerchantShowroom merchant={share} query={parseShowroomQuery(query)} />;
+      const showroomQuery = parseShowroomQuery(query);
+      if (showroomQuery.q) redirect(showroomSearchPath(share.kind, share.id, showroomQuery));
+      return <MerchantShowroom merchant={share} query={showroomQuery} />;
     }
     return <PostDetail post={share} from={typeof query.from === "string" ? query.from : undefined} />;
   }

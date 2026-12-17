@@ -40,7 +40,11 @@ exactly, and the app's intent filter is scoped to `www.kovadml.com`.
 | `lib/share/metadata.ts`                                 | Builds exactly one OG/Twitter image and the canonical/App Link tags     |
 | `lib/share/og.tsx`                                      | 1200×630 `ImageResponse` card and the `public/og.jpg` response          |
 | `app/api/og/share/[kind]/[id]/route.tsx`                | Generated OG PNG route                                                  |
-| `components/showroom/MerchantShowroom.tsx`              | Public merchant showroom, real category shelves, search and pagination |
+| `components/showroom/MerchantShowroom.tsx`              | Public merchant profile and real category shelves                     |
+| `app/share/[kind]/[id]/search/page.tsx`                  | Dedicated merchant/category-scoped search                             |
+| `app/share/[kind]/[id]/category/[category]/page.tsx`     | Dedicated category grid and pagination                                |
+| `components/showroom/SearchScreen.tsx`                 | Reference-style search, clear control and 300 ms request debounce      |
+| `components/showroom/MerchantListings.tsx`             | Shared listing shelves, search/category grids and pagination           |
 | `components/showroom/PostDetail.tsx`                    | Product/property details and contextual return to the showroom         |
 | `components/showroom/MediaGallery.tsx`                  | Full photo/video gallery with native video controls and fallbacks      |
 | `components/showroom/Showroom.module.css`               | Scoped showroom styles using the existing Kova design tokens           |
@@ -86,15 +90,26 @@ middleware only attaches a viewer when a token happens to be present.
 | `GET /api/v1/public/merchants/:merchantId/posts?page=1&limit=1` | Used only for `showroom`/`invite` app-route inference |
 | `GET /api/v1/public/merchants/:merchantId/posts?page=1&limit=20&q=…` | Showroom cards in `data.data`, plus `page`, `limit`, `hasNext`, `total` |
 
-Showrooms group the current page by the API's actual category names. Search is
-merchant-scoped and runs on the server, not against only the loaded page. There
-is deliberately no category-specific "See all" control: the current endpoint
-does not implement category filtering. Pagination uses the API's `hasNext`, not
-a fabricated catalogue count. Category rows may continue on the next page.
+Showrooms group the current page by the API's actual category names. Each
+category header links to `/share/<kind>/<id>/category/<category>/`. The public
+API does not implement category filtering, so the web layer scans the merchant's
+list pages (50 posts at a time, up to 50 pages), deduplicates them and returns
+20 matching posts plus a lookahead for pagination. Failed, repeated or exhausted
+scans show an error rather than an apparently complete but truncated category.
+
+The borderless profile search icon opens `/share/<kind>/<id>/search/`. Search
+is merchant-scoped and runs on the server, not against only the loaded page.
+Typing is debounced by 300 ms; Enter submits immediately, and clearing a query
+preserves any active category. New searches reset pagination. Category search
+keeps a validated `category` query parameter and returns to its category page.
+Legacy showroom `?q=...` links redirect to the dedicated search route. The
+profile keeps the `@username`, with no branded top header, About dropdown,
+inline search field or profile share button. Back and category navigation use
+the same circular arrow treatment. The existing landing page is unchanged.
 
 Cards link to `/share/product/:id/` or `/share/property/:id/` using the post's
-actual `type`, with a local `from` parameter to preserve showroom search/page
-context. That return path is accepted only for the post's actual `merchantId`;
+actual `type`, with a local `from` parameter to preserve showroom, category or
+search/page context. That return path is accepted only for the post's actual `merchantId`;
 external URLs and mismatched merchants are rejected. Card detail links disable
 prefetching because the backend records post-click interactions on detail GETs.
 
@@ -116,9 +131,12 @@ frontend changes do not modify the backend.
 The shared `/share/[kind]/[id]/loading.tsx` reads the destination `kind` through
 `useParams` (loading files receive no props). Products, properties and generic
 posts show a gallery/details skeleton; seller/agent/showroom/invite routes show
-the merchant identity and category shelves. Search results use a grid skeleton.
-All placeholders and pending media share one shimmer treatment, disabled for
-reduced motion. No profile avatar placeholder appears on post-detail routes.
+the merchant identity and category shelves. Nested search and category routes
+have their own screen-shaped loading states: a pill search header or category
+heading, followed by a responsive result grid. Detail placeholders include
+gallery controls, capture details and the app handoff. All placeholders and
+pending media share one shimmer treatment, disabled for reduced motion. No
+profile avatar placeholder appears on post-detail routes.
 
 `type` is `PRODUCT` or `PROPERTY`. Post media is a `string[]` of public storage
 URLs. Mounted prices are integers in **kobo**; `₦` is added only for display,

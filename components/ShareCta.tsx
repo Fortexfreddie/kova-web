@@ -52,7 +52,7 @@ export function ShareCta({ appUrl }: { appUrl: string | null }) {
 
         {canOpenApp ? (
           <a className="share-detail__open" href={androidIntentUrlFor(appUrl)}>
-            Already installed? Open in Kova
+            Already installed? Open on Kova
             <Arrow />
           </a>
         ) : null}
