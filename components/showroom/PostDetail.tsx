@@ -8,8 +8,8 @@ import { ShowroomShell } from "./ShowroomShell";
 import { CaptureButton } from "./CaptureButton";
 import styles from "./Showroom.module.css";
 
-export function PostDetail({ post, from }: { post: ResolvedPostShare; from?: string }) {
-  const backHref = showroomReturnPath(from, post.merchantId) ?? (post.merchantId ? showroomPath(post.postType === "PROPERTY" ? "agent" : "seller", post.merchantId) : "/");
+export function PostDetail({ post, from, basePath }: { post: ResolvedPostShare; from?: string; basePath?: "/" }) {
+  const backHref = showroomReturnPath(from, post.merchantId, basePath) ?? (post.merchantId ? showroomPath(post.postType === "PROPERTY" ? "agent" : "seller", post.merchantId, undefined, basePath) : "/");
   const backLabel = backHref.includes("/search/") ? "Back to search" : backHref.includes("/category/") ? "Back to category" : post.merchantId ? "Back to showroom" : "Back to Kova";
   const isProduct = post.postType === "PRODUCT";
   const stockKnown = isProduct && post.quantity !== null;

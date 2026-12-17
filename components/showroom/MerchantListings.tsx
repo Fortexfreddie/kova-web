@@ -7,24 +7,27 @@ import { ListingImage } from "./ListingImage";
 import { ListingShelf } from "./ListingShelf";
 import styles from "./Showroom.module.css";
 
-export async function MerchantListings({ merchant, query, view = "showroom", category }: {
+export async function MerchantListings({ merchant, query, view = "showroom", category, basePath }: {
   merchant: ResolvedMerchantShare;
   query: ShowroomQuery;
   view?: "showroom" | "search" | "category";
   category?: string | null;
+  basePath?: "/";
 }) {
   const result = category
     ? await getMerchantCategoryPosts(merchant.id, category, query.page, query.q)
     : await getMerchantPosts(merchant.id, query.page, query.q);
-  const basePath = showroomPath(merchant.kind, merchant.id);
-  const pagePath = (page: number) => view === "search"
-    ? showroomSearchPath(merchant.kind, merchant.id, { ...query, page }, category)
+  const showroomHref = showroomPath(merchant.kind, merchant.id, undefined, basePath);
+  const makePagePath = (page: number, pathBase?: "/") => view === "search"
+    ? showroomSearchPath(merchant.kind, merchant.id, { ...query, page }, category, pathBase)
     : category
-      ? showroomCategoryPath(merchant.kind, merchant.id, category, page)
-      : showroomPath(merchant.kind, merchant.id, { ...query, page });
-  const returnPath = pagePath(query.page);
+      ? showroomCategoryPath(merchant.kind, merchant.id, category, page, pathBase)
+      : showroomPath(merchant.kind, merchant.id, { ...query, page }, pathBase);
+  const pagePath = (page: number) => makePagePath(page, basePath);
+  // Keep the merchant ID in detail return context, even on short subdomain URLs.
+  const returnPath = makePagePath(query.page);
   if (result.status !== "ok") {
-    return <div className={styles.emptyState}><h2>We couldn’t load {category ? "this category" : "the listings"}.</h2><p>Please try again in a moment.</p><a href={returnPath} className={styles.secondaryButton}>Try again</a></div>;
+    return <div className={styles.emptyState}><h2>We couldn’t load {category ? "this category" : "the listings"}.</h2><p>Please try again in a moment.</p><a href={pagePath(query.page)} className={styles.secondaryButton}>Try again</a></div>;
   }
 
   const groups = new Map<string, MerchantPost[]>();
@@ -35,19 +38,19 @@ export async function MerchantListings({ merchant, query, view = "showroom", cat
 
   return (
     <>
-      {query.q ? <div className={styles.searchStatus} role="status"><p>Results for <strong>“{query.q}”</strong>{category ? ` in ${category}` : ""}</p><Link href={showroomSearchPath(merchant.kind, merchant.id, undefined, category)} prefetch={false}>Clear</Link></div> : null}
+      {query.q ? <div className={styles.searchStatus} role="status"><p>Results for <strong>“{query.q}”</strong>{category ? ` in ${category}` : ""}</p><Link href={showroomSearchPath(merchant.kind, merchant.id, undefined, category, basePath)} prefetch={false}>Clear</Link></div> : null}
       {result.posts.length === 0 ? (
         <div className={styles.emptyState}>
           <h2>{query.q ? "Nothing matched that search." : query.page > 1 ? "You’ve reached the end." : category ? "No listings in this category." : "No listings yet."}</h2>
           <p>{query.q ? "Try another name or keyword." : category ? "Check back soon or explore another category." : "There are no more listings to show right now."}</p>
-          {query.page > 1 ? <Link href={pagePath(1)} prefetch={false} className={styles.secondaryButton}>Back to first page</Link> : <Link href={basePath} prefetch={false} className={styles.secondaryButton}>Back to showroom</Link>}
+          {query.page > 1 ? <Link href={pagePath(1)} prefetch={false} className={styles.secondaryButton}>Back to first page</Link> : <Link href={showroomHref} prefetch={false} className={styles.secondaryButton}>Back to showroom</Link>}
         </div>
       ) : view !== "showroom" ? (
         <div className={styles.listingGrid}>{result.posts.map((post) => <ListingCard key={post.id} post={post} returnPath={returnPath} />)}</div>
       ) : (
         <div className={styles.categorySections}>
           {Array.from(groups).map(([name, posts]) => (
-            <ListingShelf key={name} title={name} href={showroomCategoryPath(merchant.kind, merchant.id, name)}>
+            <ListingShelf key={name} title={name} href={showroomCategoryPath(merchant.kind, merchant.id, name, 1, basePath)}>
               {posts.map((post) => <ListingCard key={post.id} post={post} returnPath={returnPath} />)}
             </ListingShelf>
           ))}

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { site } from "@/lib/site";
 import { Icon } from "./Icons";
 import styles from "./Showroom.module.css";
 
@@ -34,7 +35,7 @@ export function ShowroomShell({ children, backHref, backLabel = "Back to showroo
       <main id="main" className={styles.main}>{children}</main>
       <footer className={styles.footer}>
         <span>{name || "Kova showroom"}</span>
-        <Link href="/" className={styles.powered}>Powered by <img src="/brand/kova-logo-main.svg" alt="Kova" width="55" height="13" /></Link>
+        <Link href={site.url} className={styles.powered}>Powered by <img src="/brand/kova-logo-main.svg" alt="Kova" width="55" height="13" /></Link>
         <div className={styles.footerLinks}><Link href="/privacy/">Privacy</Link><Link href="/terms/">Terms</Link></div>
       </footer>
     </div>

@@ -32,7 +32,7 @@ function loadShareModules(fetchStub = () => { throw new Error("Unexpected fetch"
     }, { filename });
     return loadedModule.exports;
   }
-  return { data: load("@/lib/share/data"), navigation: load("@/lib/share/navigation") };
+  return { data: load("@/lib/share/data"), navigation: load("@/lib/share/navigation"), subdomains: load("@/lib/share/subdomains") };
 }
 
 const merchantId = "019e85a3-632f-753b-9121-31c53afa9cb1";
@@ -91,6 +91,135 @@ test("search and category return links preserve only validated merchant context"
   assert.equal(navigation.parseShowroomCategorySegment("Phones%20%26%20Accessories"), category);
   assert.equal(navigation.parseShowroomCategorySegment("Home Appliances"), "Home Appliances");
   assert.equal(navigation.parseShowroomCategorySegment("%ZZ"), null);
+});
+
+test("subdomains accept only a single safe username under the trusted root", () => {
+  const { subdomains } = loadShareModules();
+  assert.equal(subdomains.merchantUsernameFromHost("Freddie.KovaDml.com"), "freddie");
+  assert.equal(subdomains.merchantUsernameFromHost("freddie.kovadml.com.:443"), "freddie");
+  assert.equal(subdomains.merchantUsernameFromHost("freddie.localhost:3000", true), "freddie");
+  assert.equal(subdomains.merchantUsernameFromHost("freddie.localhost:3000", false), null);
+  for (const host of [null, "kovadml.com", "www.kovadml.com", "api.kovadml.com", "minio.kovadml.com", "admin.kovadml.com",
+    "freddie.kovadml.com.evil.example", "a.freddie.kovadml.com", "freddie.vercel.app", "evil.example",
+    "bad_name.kovadml.com", "-freddie.kovadml.com", "freddie-.kovadml.com", "xn--abc.kovadml.com",
+    "https://freddie.kovadml.com", "evil@freddie.kovadml.com", "freddie.kovadml.com,evil.example"]) {
+    assert.equal(subdomains.merchantUsernameFromHost(host), null, host);
+  }
+  assert.equal(subdomains.merchantSubdomainUsername("a"), "a");
+  assert.equal(subdomains.merchantSubdomainUsername("a".repeat(63)), "a".repeat(63));
+  for (const username of ["a".repeat(64), "freddie_store", "freddie.store", "freddie store", "@freddie", ""]) {
+    assert.equal(subdomains.merchantSubdomainUsername(username), null);
+  }
+});
+
+test("host rewrites preserve clean showroom, search, category and detail paths without catching assets", () => {
+  const { subdomains } = loadShareModules();
+  const host = "freddie.kovadml.com";
+  for (const path of ["/", "/search/", "/category/Phones%20%26%20Accessories/", `/share/product/${postId}/`, `/share/property/${postId}/`]) {
+    assert.equal(subdomains.merchantSubdomainRewrite(host, path), `/merchant-site/freddie${path}`);
+    assert.equal(subdomains.merchantSubdomainRewrite("www.kovadml.com", path), null);
+  }
+  for (const path of ["/api/share-media/", "/api/og/share/seller/id/", "/_next/static/chunk.js", "/brand/kova.png", "/privacy/",
+    "/.well-known/assetlinks.json", "/.well-known/apple-app-site-association", "/icon.png", "/robots.txt", "/sitemap.xml",
+    `/share/seller/${merchantId}/`, "/merchant-site/freddie/", "/search/extra/", "/category/Phones/extra/"]) {
+    assert.equal(subdomains.merchantSubdomainRewrite(host, path), null, path);
+  }
+  assert.equal(subdomains.parseMerchantSubdomainPage().view, "showroom");
+  assert.equal(subdomains.parseMerchantSubdomainPage(["search"]).view, "search");
+  assert.equal(subdomains.parseMerchantSubdomainPage(["category", "Phones%20%26%20Accessories"]).category, "Phones & Accessories");
+  assert.equal(subdomains.parseMerchantSubdomainPage(["share", "product", postId]).id, postId);
+  for (const path of [["search", "extra"], ["category", "%ZZ"], ["share", "seller", merchantId], ["share", "product", ".."], ["unknown"]]) {
+    assert.equal(subdomains.parseMerchantSubdomainPage(path), null);
+  }
+});
+
+test("subdomain navigation stays short while ID-bound detail returns stay merchant-validated", () => {
+  const { navigation } = loadShareModules();
+  const query = { q: "Phone", page: 2 };
+  assert.equal(navigation.showroomPath("seller", merchantId, query, "/"), "/?q=Phone&page=2");
+  assert.equal(navigation.showroomSearchPath("seller", merchantId, query, "Phones", "/"), "/search/?category=Phones&q=Phone&page=2");
+  assert.equal(navigation.showroomCategoryPath("seller", merchantId, "Phones & Accessories", 2, "/"), "/category/Phones%20%26%20Accessories/?page=2");
+  const canonical = navigation.showroomSearchPath("showroom", merchantId, query, "Phones");
+  assert.equal(navigation.showroomReturnPath(canonical, merchantId, "/"), "/search/?category=Phones&q=Phone&page=2");
+  assert.equal(navigation.showroomReturnPath(navigation.showroomCategoryPath("seller", merchantId, "Phones"), merchantId, "/"), "/category/Phones/");
+  assert.equal(navigation.showroomReturnPath(`/share/seller/${merchantId}/`, merchantId, "/"), "/");
+  for (const value of ["/search/?q=Phone", `/share/seller/other/`, `https://evil.example${canonical}`, `//evil.example${canonical}`]) {
+    assert.equal(navigation.showroomReturnPath(value, merchantId, "/"), null);
+  }
+});
+
+test("username lookup uses public search but selects only the exact case-insensitive username", async () => {
+  const requests = [];
+  const { data } = loadShareModules(async (url, options) => {
+    requests.push(url);
+    assert.equal(options.cache, "no-store");
+    assert.equal(options.headers.Authorization, undefined);
+    return json({ data: [
+      { id: "partial", username: "freddie-shop" },
+      { id: "name-only", username: "other", firstname: "Freddie" },
+      { id: merchantId, username: "Freddie" },
+    ], hasNext: false });
+  });
+  const result = await data.findMerchantByUsername("FREDDIE");
+  assert.equal(result.status, "ok");
+  assert.equal(result.id, merchantId);
+  assert.equal(requests.length, 1);
+  assert.match(requests[0], /\/public\/merchants\?page=1&limit=50&q=freddie$/);
+});
+
+test("username lookup scans beyond the first page and refuses duplicate owners", async () => {
+  for (const mode of ["later-match", "duplicate", "same-id"]) {
+    const requests = [];
+    const { data } = loadShareModules(async (url) => {
+      requests.push(url);
+      const page = Number(new URL(url).searchParams.get("page"));
+      return json({ data: page === 1
+        ? [{ id: merchantId, username: mode === "later-match" ? "freddie-shop" : "freddie" }]
+        : [{ id: mode === "same-id" ? merchantId : "other-merchant", username: "Freddie" }, { id: "extra", username: null }],
+      hasNext: page === 1 });
+    });
+    const result = await data.findMerchantByUsername("freddie");
+    assert.equal(requests.length, 2);
+    if (mode === "duplicate") assert.equal(result.reason, "ambiguous");
+    else { assert.equal(result.status, "ok"); assert.equal(result.id, mode === "later-match" ? "other-merchant" : merchantId); }
+  }
+});
+
+test("username lookup never fabricates an owner for missing, malformed, partial or exhausted search results", async () => {
+  const missing = loadShareModules(async () => json({ data: [{ id: "partial", username: "freddie-shop" }], hasNext: false }));
+  assert.equal((await missing.data.findMerchantByUsername("freddie")).reason, "not_found");
+  const invalid = loadShareModules();
+  for (const name of ["www", "api", "../bad", "freddie_store", ""]) {
+    assert.equal((await invalid.data.findMerchantByUsername(name)).reason, "invalid");
+  }
+  for (const payload of [{}, { data: "bad", hasNext: false }, { data: [], hasNext: true }, { data: [], hasNext: "false" },
+    { data: [{ id: "../bad", username: "freddie" }], hasNext: false }, { data: [{ id: merchantId, username: 42 }], hasNext: false }]) {
+    const { data } = loadShareModules(async () => json(payload));
+    assert.equal((await data.findMerchantByUsername("freddie")).reason, "error");
+  }
+  for (const mode of ["failure", "repeated", "limit"]) {
+    const { data } = loadShareModules(async (url) => {
+      const page = Number(new URL(url).searchParams.get("page"));
+      if (mode === "failure" && page > 1) return json({}, 503);
+      return json({ data: [{ id: mode === "repeated" ? merchantId : `merchant-${page}`, username: "freddie" }], hasNext: true });
+    });
+    const result = await data.findMerchantByUsername("freddie");
+    assert.equal(result.status, "unavailable");
+    assert.equal(result.reason, mode === "limit" ? "ambiguous" : "error");
+  }
+  const bounded = loadShareModules(async (url) => json({ data: [{ id: `merchant-${new URL(url).searchParams.get("page")}`, username: "freddie-shop" }], hasNext: true }));
+  assert.equal((await bounded.data.findMerchantByUsername("freddie")).reason, "error");
+});
+
+test("username search retries transient public reads once without caching renames", async () => {
+  let calls = 0;
+  let username = "freddie";
+  const { data } = loadShareModules(async () => ++calls === 1 ? json({}, 503) : json({ data: [{ id: merchantId, username }], hasNext: false }));
+  assert.equal((await data.findMerchantByUsername("freddie")).status, "ok");
+  assert.equal(calls, 2);
+  username = "new-name";
+  assert.equal((await data.findMerchantByUsername("freddie")).reason, "not_found");
+  assert.equal(calls, 3);
 });
 
 test("kobo formatting retains fractional amounts", () => {

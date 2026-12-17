@@ -12,7 +12,7 @@ import { ShowroomShell } from "./ShowroomShell";
 import { ListingsSkeleton } from "./LoadingSkeletons";
 import styles from "./Showroom.module.css";
 
-export function MerchantShowroom({ merchant, query }: { merchant: ResolvedMerchantShare; query: ShowroomQuery }) {
+export function MerchantShowroom({ merchant, query, basePath }: { merchant: ResolvedMerchantShare; query: ShowroomQuery; basePath?: "/" }) {
   const displayName = merchant.handle || merchant.title;
   const initials = merchant.title.split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
   const badge = merchant.verifiedType ? `/brand/verified-${merchant.verifiedType}.svg` : null;
@@ -22,7 +22,7 @@ export function MerchantShowroom({ merchant, query }: { merchant: ResolvedMercha
       <ShareAppLinks appUrl={merchant.appUrl} />
       <section className={styles.profile} aria-labelledby="showroom-name">
         <div className={styles.profileTools}>
-          <Link href={showroomSearchPath(merchant.kind, merchant.id)} prefetch={false} className={styles.iconLink} aria-label={`Search ${displayName}`}><Icon name="search" width="23" height="23" /></Link>
+          <Link href={showroomSearchPath(merchant.kind, merchant.id, undefined, undefined, basePath)} prefetch={false} className={styles.iconLink} aria-label={`Search ${displayName}`}><Icon name="search" width="23" height="23" /></Link>
         </div>
         <div className={styles.avatar}>
           <ListingImage src={merchant.image?.url ?? null} alt={merchant.title} avatar initials={initials} eager />
@@ -34,7 +34,7 @@ export function MerchantShowroom({ merchant, query }: { merchant: ResolvedMercha
 
       <section className={styles.catalogue} aria-label="Showroom listings">
         <Suspense key={query.page} fallback={<ListingsSkeleton />}>
-          <MerchantListings merchant={merchant} query={query} />
+          <MerchantListings merchant={merchant} query={query} basePath={basePath} />
         </Suspense>
       </section>
       <div className={styles.handoffWrap}><AppHandoff appUrl={merchant.appUrl} /></div>

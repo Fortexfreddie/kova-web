@@ -31,30 +31,30 @@ export function parseShowroomQuery(params: ShareSearchParams): ShowroomQuery {
   };
 }
 
-export function showroomPath(kind: ShareKind, id: string, query?: ShowroomQuery): string {
-  const path = `/share/${kind}/${encodeURIComponent(id)}/`;
+export function showroomPath(kind: ShareKind, id: string, query?: ShowroomQuery, basePath?: "/"): string {
+  const path = basePath ?? `/share/${kind}/${encodeURIComponent(id)}/`;
   const params = new URLSearchParams();
   if (query?.q) params.set("q", query.q);
   if (query && query.page > 1) params.set("page", String(query.page));
   return params.size ? `${path}?${params}` : path;
 }
 
-export function showroomSearchPath(kind: ShareKind, id: string, query?: ShowroomQuery, category?: string | null): string {
+export function showroomSearchPath(kind: ShareKind, id: string, query?: ShowroomQuery, category?: string | null, basePath?: "/"): string {
   const params = new URLSearchParams();
   if (category) params.set("category", category);
   if (query?.q) params.set("q", query.q);
   if (query && query.page > 1) params.set("page", String(query.page));
-  const path = `${showroomPath(kind, id)}search/`;
+  const path = `${showroomPath(kind, id, undefined, basePath)}search/`;
   return params.size ? `${path}?${params}` : path;
 }
 
-export function showroomCategoryPath(kind: ShareKind, id: string, category: string, page = 1): string {
-  const path = `${showroomPath(kind, id)}category/${encodeURIComponent(category)}/`;
+export function showroomCategoryPath(kind: ShareKind, id: string, category: string, page = 1, basePath?: "/"): string {
+  const path = `${showroomPath(kind, id, undefined, basePath)}category/${encodeURIComponent(category)}/`;
   return page > 1 ? `${path}?page=${page}` : path;
 }
 
 /** Only return to a validated local merchant route, never an arbitrary URL. */
-export function showroomReturnPath(value: unknown, merchantId: string | null): string | null {
+export function showroomReturnPath(value: unknown, merchantId: string | null, basePath?: "/"): string | null {
   if (typeof value !== "string" || !merchantId || value.length > 1000) return null;
   try {
     const url = new URL(value, "https://www.kovadml.com");
@@ -65,13 +65,13 @@ export function showroomReturnPath(value: unknown, merchantId: string | null): s
     if (!isShareKind(kind) || !isMerchantShareKind(kind)) return null;
     if (!isSafeShareId(id) || id !== merchantId) return null;
     const query = parseShowroomQuery(Object.fromEntries(url.searchParams));
-    if (segments.length === 3) return showroomPath(kind, id, query);
+    if (segments.length === 3) return showroomPath(kind, id, query, basePath);
     if (segments.length === 4 && segments[3] === "search") {
-      return showroomSearchPath(kind, id, query, parseShowroomCategory(url.searchParams.get("category")));
+      return showroomSearchPath(kind, id, query, parseShowroomCategory(url.searchParams.get("category")), basePath);
     }
     if (segments.length === 5 && segments[3] === "category") {
       const category = parseShowroomCategorySegment(segments[4]);
-      return category ? showroomCategoryPath(kind, id, category, query.page) : null;
+      return category ? showroomCategoryPath(kind, id, category, query.page, basePath) : null;
     }
     return null;
   } catch {

@@ -2,6 +2,7 @@ import { cache } from "react";
 
 import { isSafeShareId, isShareKind, shareUrl, type ShareKind } from "@/lib/share";
 import { site } from "@/lib/site";
+import { merchantSubdomainUsername } from "@/lib/share/subdomains";
 
 /**
  * Server-side retrieval for share pages, metadata and generated OG cards.
@@ -10,6 +11,7 @@ import { site } from "@/lib/site";
  *   GET /api/v1/posts/post/:postId
  *   GET /api/v1/public/merchants/:merchantId
  *   GET /api/v1/public/merchants/:merchantId/posts
+ *   GET /api/v1/public/merchants?q=:username
  *
  * They are public: the backend's global JWT middleware only populates the
  * viewer when a token is present. No customer or merchant token is sent.
@@ -128,6 +130,10 @@ export type UnavailableShare = {
 };
 
 export type ShareResolution = ResolvedShare | UnavailableShare;
+
+export type MerchantUsernameResolution =
+  | { status: "ok"; id: string }
+  | { status: "unavailable"; reason: "invalid" | "not_found" | "ambiguous" | "error" };
 
 type ApiResult =
   | { kind: "ok"; body: unknown }
@@ -379,7 +385,7 @@ async function fetchApi(path: string, retry = true): Promise<ApiResult> {
     if (!response.ok) {
       // Public merchant reads are safe to retry once on a transient failure.
       // Do not retry post detail GETs: the backend counts those as clicks.
-      if (retry && response.status >= 500 && path.startsWith("/public/merchants/")) {
+      if (retry && response.status >= 500 && /^\/public\/merchants(?:\/|\?)/.test(path)) {
         return fetchApi(path, false);
       }
       return { kind: "error" };
@@ -392,7 +398,7 @@ async function fetchApi(path: string, retry = true): Promise<ApiResult> {
       return { kind: "error" };
     }
   } catch {
-    if (retry && path.startsWith("/public/merchants/")) {
+    if (retry && /^\/public\/merchants(?:\/|\?)/.test(path)) {
       return fetchApi(path, false);
     }
     return { kind: "error" };
@@ -403,6 +409,48 @@ function responseData(body: unknown): Record<string, unknown> | null {
   const envelope = record(body);
   return envelope?.success === true ? record(envelope.data) : null;
 }
+
+/** Public search is fuzzy. Scan its bounded result set and require exactly one
+ * exact username, ignoring case. Never let ranking choose a subdomain owner.
+ * No persistent cache: renames and duplicate usernames must take effect promptly.
+ */
+export const findMerchantByUsername = cache(async (rawUsername: string): Promise<MerchantUsernameResolution> => {
+  const username = merchantSubdomainUsername(rawUsername);
+  if (!username) return { status: "unavailable", reason: "invalid" };
+  const seen = new Set<string>();
+  let match: string | null = null;
+  for (let page = 1; page <= 10; page += 1) {
+    const params = new URLSearchParams({ page: String(page), limit: "50", q: username });
+    const result = await fetchApi(`/public/merchants?${params}`);
+    if (result.kind !== "ok") return { status: "unavailable", reason: "error" };
+    const data = responseData(result.body);
+    if (!data || !Array.isArray(data.data) || typeof data.hasNext !== "boolean") {
+      return { status: "unavailable", reason: "error" };
+    }
+    let added = 0;
+    for (const raw of data.data) {
+      const merchant = record(raw);
+      if (!merchant || typeof merchant.id !== "string" || !isSafeShareId(merchant.id)
+        || (merchant.username !== null && typeof merchant.username !== "string")) {
+        return { status: "unavailable", reason: "error" };
+      }
+      if (seen.has(merchant.id)) continue;
+      seen.add(merchant.id);
+      added += 1;
+      if (merchantSubdomainUsername(merchant.username) === username) {
+        if (match && match !== merchant.id) return { status: "unavailable", reason: "ambiguous" };
+        match = merchant.id;
+      }
+    }
+    if ((data.data.length > 0 && added === 0) || (data.data.length === 0 && data.hasNext)) {
+      return { status: "unavailable", reason: "error" };
+    }
+    if (!data.hasNext) {
+      return match ? { status: "ok", id: match } : { status: "unavailable", reason: "not_found" };
+    }
+  }
+  return { status: "unavailable", reason: "error" };
+});
 
 function parsePost(data: Record<string, unknown> | null): ParsedPost | null {
   if (!data) return null;

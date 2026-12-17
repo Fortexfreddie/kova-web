@@ -43,6 +43,9 @@ exactly, and the app's intent filter is scoped to `www.kovadml.com`.
 | `components/showroom/MerchantShowroom.tsx`              | Public merchant profile and real category shelves                     |
 | `app/share/[kind]/[id]/search/page.tsx`                  | Dedicated merchant/category-scoped search                             |
 | `app/share/[kind]/[id]/category/[category]/page.tsx`     | Dedicated category grid and pagination                                |
+| `proxy.ts`                                             | Host-only routing for merchant subdomains, without backend calls       |
+| `app/merchant-site/[username]/[[...path]]/page.tsx`     | Internal subdomain route reusing the same showroom/search/detail UI    |
+| `lib/share/subdomains.ts`                              | Trusted-host, DNS-label and subdomain-page validation                  |
 | `components/showroom/SearchScreen.tsx`                 | Reference-style search, clear control and 300 ms request debounce      |
 | `components/showroom/MerchantListings.tsx`             | Shared listing shelves, search/category grids and pagination           |
 | `components/showroom/PostDetail.tsx`                    | Product/property details and contextual return to the showroom         |
@@ -87,6 +90,7 @@ middleware only attaches a viewer when a token happens to be present.
 | ------------------------------------------------ | ----------------------------------------------------------------------------- |
 | `GET /api/v1/posts/post/:postId`                 | `{ success, data: { id, description, media, category, categoryId, location, type, merchantId, details } }` |
 | `GET /api/v1/public/merchants/:merchantId`       | `{ success, data: { firstname, lastname, username, profilePicture, rating, planName, category, postCount, dealsCount, followingCount, followersCount } }` |
+| `GET /api/v1/public/merchants?page=1&limit=50&q=:username` | Public username lookup in `data.data`; exact matching is applied by the web layer |
 | `GET /api/v1/public/merchants/:merchantId/posts?page=1&limit=1` | Used only for `showroom`/`invite` app-route inference |
 | `GET /api/v1/public/merchants/:merchantId/posts?page=1&limit=20&q=…` | Showroom cards in `data.data`, plus `page`, `limit`, `hasNext`, `total` |
 
@@ -147,6 +151,105 @@ entity, and every other non-2xx, timeout or malformed body as a temporary
 failure. API requests and media HEAD checks each have a 5 s timeout. Public
 merchant reads retry once after a network failure or 5xx; post detail reads do
 not retry automatically because the backend counts them as post clicks.
+
+## Merchant subdomains
+
+`https://freddie.kovadml.com/` renders the **same showroom components and real
+merchant data** as the long ID-based share link. This is a rewrite, not a
+redirect: the short address stays in the browser. The main `www` and apex
+landing pages are unchanged.
+
+| Subdomain path | Screen |
+| --- | --- |
+| `/` | Merchant profile and category shelves |
+| `/search/?q=...` | Merchant search (or `?category=...` for scoped search) |
+| `/category/Phones%20%26%20Accessories/` | Category grid |
+| `/share/product/:id/` or `/share/property/:id/` | Existing listing detail and capture flow |
+
+Proxy only parses the actual `Host` header and rewrites these page routes to
+`/merchant-site/:username/...`; it does not make API calls. The internal route
+is blocked when requested directly. APIs, images, fonts, Next assets, legal
+pages and `.well-known` files are not rewritten. Infrastructure names such as
+`www`, `api`, `minio`, `admin`, `mail` and `staging` are reserved in
+`lib/share/subdomains.ts`.
+
+Backend username creation **and renaming** should enforce the same reserved
+list and case-insensitive uniqueness (including a database constraint, not
+only an application pre-check):
+
+```text
+www, api, minio, admin, app, apps, auth, assets, cdn,
+static, media, mail, email, smtp, imap, pop, webmail,
+support, help, docs, status, dev, staging, preview,
+test, localhost, ns1, ns2, ftp, autoconfig, autodiscover
+```
+
+The `xn--` prefix is also excluded. Existing duplicate or DNS-incompatible
+usernames retain their ID-based share links until the backend resolves them.
+
+Username resolution calls the existing **public merchant search**, then checks
+for a single **exact, case-insensitive** username. Partial username and name
+matches cannot claim an address. The resolver scans up to 10 search pages of
+50 results, fails on incomplete/malformed/repeated pages, and shows an
+unavailable message if multiple merchant IDs share a username. It never picks
+the first ranked result. Lookup data is not persistently cached, so renames
+take effect on subsequent requests; profile data is rechecked against the host.
+Use the existing long share link while a duplicate is being resolved.
+
+Only DNS-compatible usernames (1–63 ASCII letters/digits/hyphens, no leading
+or trailing hyphen) receive a subdomain. Underscores, spaces, dots and other
+characters are **not** silently slugified, since that could map different
+usernames to the same address. Those merchants retain their long share links.
+Database uniqueness and a dedicated exact-username endpoint can be added by
+the backend later; no backend schema or service is changed here.
+
+Search/category links and pagination remain on the short subdomain. Detail
+links keep an ID-bound `from` path, which is validated against the post's real
+merchant before it becomes a short back link. A listing owned by a different
+merchant cannot render under this merchant's subdomain. Detail links do not
+prefetch, and metadata/page resolution is render-memoised, so this does not
+introduce extra post-click GETs. Share/capture links, canonical tags, generated
+OG images and app handoff **still use `www.kovadml.com/share/...`**. Wildcard
+app/universal-link registration is not part of this change.
+
+### Local testing
+
+With `pnpm dev`, open `http://freddie.localhost:3000/`. Chromium resolves
+`*.localhost` to loopback. Localhost subdomains are disabled in production;
+production host routing accepts only `*.kovadml.com`. To test a production
+build locally without changing DNS, use a browser host resolver override or:
+
+```bash
+curl --resolve freddie.kovadml.com:4173:127.0.0.1 http://freddie.kovadml.com:4173/
+```
+
+### Vercel / DNS activation (manual, after code deployment)
+
+1. In the **existing Kova web project**, open **Settings → Domains → Add
+   Existing**, add `*.kovadml.com` and assign it to the **Production** environment.
+   Serve the domain from this project; **do not redirect** the wildcard to `www`.
+   Keep the existing apex/`www` domain configuration.
+2. Wildcard TLS needs DNS challenge access. Choose one approach:
+   - **Vercel DNS:** copy **all current DNS records** (especially `api`, `minio`,
+     email MX, SPF/DKIM/DMARC and verification TXT records) before changing the
+     registrar's nameservers to the values Vercel provides. Preserve each
+     infrastructure hostname's existing destination.
+   - **Keep external DNS:** follow Vercel's current external-DNS wildcard
+     instructions. Delegate only `_acme-challenge.kovadml.com` with the two
+     NS records `ns1.vercel-dns.com` and `ns2.vercel-dns.com` after setting up
+     the zone in the team's Domains/DNS settings. Add the wildcard `*` CNAME
+     using the target shown by Vercel. Keep the NS records for certificate
+     renewal. Check existing certificate automation first: challenge delegation
+     can affect other services using the same DNS challenge name.
+3. Keep explicit `api.kovadml.com`, `minio.kovadml.com`, mail and other service
+   records intact; they must not be repointed at the web app. A wildcard does
+   not require adding a domain for each merchant.
+4. Wait for **Valid Configuration** and an active wildcard certificate in
+   Vercel, then verify the showroom, search, category, detail/back navigation
+   and the unchanged `www` landing page. Also check API, storage and email.
+
+No new environment variables or per-merchant Vercel API calls are needed.
+Reference: [Vercel custom and wildcard domains](https://vercel.com/docs/domains/working-with-domains/add-a-domain).
 
 ## Media rules
 
