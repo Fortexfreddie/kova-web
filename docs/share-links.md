@@ -40,7 +40,13 @@ exactly, and the app's intent filter is scoped to `www.kovadml.com`.
 | `lib/share/metadata.ts`                                 | Builds exactly one OG/Twitter image and the canonical/App Link tags     |
 | `lib/share/og.tsx`                                      | 1200×630 `ImageResponse` card and the `public/og.jpg` response          |
 | `app/api/og/share/[kind]/[id]/route.tsx`                | Generated OG PNG route                                                  |
-| `components/ShareDetail.tsx`                            | Server-rendered listing/merchant/unavailable page                       |
+| `components/showroom/MerchantShowroom.tsx`              | Public merchant showroom, real category shelves, search and pagination |
+| `components/showroom/PostDetail.tsx`                    | Product/property details and contextual return to the showroom         |
+| `components/showroom/MediaGallery.tsx`                  | Full photo/video gallery with native video controls and fallbacks      |
+| `components/showroom/Showroom.module.css`               | Scoped showroom styles using the existing Kova design tokens           |
+| `components/showroom/LoadingSkeletons.tsx`               | Screen-shaped gallery/detail, showroom, and listing-row loading states |
+| `lib/share/navigation.ts`                              | Query parsing and validated local merchant return links                |
+| `components/ShareDetail.tsx`                            | Unavailable-share fallback                                             |
 | `components/ShareCta.tsx`                               | Client-only Android `intent://` hand-off, with a web fallback           |
 | `components/ShareImage.tsx`                             | Client-side image-error fallback after the server HEAD check            |
 | `lib/share.ts`                                          | URL builder, parser, safe ID validation and Android intent helper       |
@@ -78,6 +84,41 @@ middleware only attaches a viewer when a token happens to be present.
 | `GET /api/v1/posts/post/:postId`                 | `{ success, data: { id, description, media, category, categoryId, location, type, merchantId, details } }` |
 | `GET /api/v1/public/merchants/:merchantId`       | `{ success, data: { firstname, lastname, username, profilePicture, rating, planName, category, postCount, dealsCount, followingCount, followersCount } }` |
 | `GET /api/v1/public/merchants/:merchantId/posts?page=1&limit=1` | Used only for `showroom`/`invite` app-route inference |
+| `GET /api/v1/public/merchants/:merchantId/posts?page=1&limit=20&q=…` | Showroom cards in `data.data`, plus `page`, `limit`, `hasNext`, `total` |
+
+Showrooms group the current page by the API's actual category names. Search is
+merchant-scoped and runs on the server, not against only the loaded page. There
+is deliberately no category-specific "See all" control: the current endpoint
+does not implement category filtering. Pagination uses the API's `hasNext`, not
+a fabricated catalogue count. Category rows may continue on the next page.
+
+Cards link to `/share/product/:id/` or `/share/property/:id/` using the post's
+actual `type`, with a local `from` parameter to preserve showroom search/page
+context. That return path is accepted only for the post's actual `merchantId`;
+external URLs and mismatched merchants are rejected. Card detail links disable
+prefetching because the backend records post-click interactions on detail GETs.
+
+The showroom and full gallery are separate from metadata resolution. Card media
+is host-validated and lazy-loaded without a server HEAD request for every card.
+The gallery keeps all trusted uploaded images/videos; the OG image selection
+rules below remain unchanged. `GOLD` and `ELITE` map to the existing gold badge,
+`STANDARD` maps to blue, and unknown/basic plans receive no badge.
+
+Chat, payments, reviews and follows are not reimplemented as guest web features.
+The app handoff uses the existing share-link contract. Store links still follow
+the website's pre-launch state rather than pretending a download is available.
+
+Before production rollout, the backend still needs its public visibility/status
+checks, consistent deleted-post counts, deterministic pagination ordering and
+safe handling of merchants without an active verification subscription. These
+frontend changes do not modify the backend.
+
+The shared `/share/[kind]/[id]/loading.tsx` reads the destination `kind` through
+`useParams` (loading files receive no props). Products, properties and generic
+posts show a gallery/details skeleton; seller/agent/showroom/invite routes show
+the merchant identity and category shelves. Search results use a grid skeleton.
+All placeholders and pending media share one shimmer treatment, disabled for
+reduced motion. No profile avatar placeholder appears on post-detail routes.
 
 `type` is `PRODUCT` or `PROPERTY`. Post media is a `string[]` of public storage
 URLs. Mounted prices are integers in **kobo**; `₦` is added only for display,
@@ -85,7 +126,9 @@ matching Flutter's `Money.fromKobo`.
 
 The server treats `400`/`422` as an invalid ID, `404`/`410` as a removed
 entity, and every other non-2xx, timeout or malformed body as a temporary
-failure. Each request has a 4.5 s timeout; media HEAD checks have a 3 s timeout.
+failure. API requests and media HEAD checks each have a 5 s timeout. Public
+merchant reads retry once after a network failure or 5xx; post detail reads do
+not retry automatically because the backend counts them as post clicks.
 
 ## Media rules
 

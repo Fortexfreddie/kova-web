@@ -74,7 +74,37 @@ export type ResolvedPostShare = ResolvedBase & {
   entity: "post";
   postType: "PRODUCT" | "PROPERTY";
   handle: null;
+  merchantId: string | null;
+  media: ListingMedia[];
+  category: string | null;
+  location: string | null;
+  condition: string | null;
+  quantity: number | null;
+  listingType: string | null;
+  amenities: string[];
+  fees: ShareFact[];
+  rentForTwo: string | null;
 };
+
+export type ListingMedia = { url: string; type: "image" | "video" };
+
+export type MerchantPost = {
+  id: string;
+  title: string;
+  type: "PRODUCT" | "PROPERTY";
+  category: string | null;
+  location: string | null;
+  price: string | null;
+  period: string | null;
+  condition: string | null;
+  quantity: number | null;
+  listingType: string | null;
+  media: ListingMedia[];
+};
+
+export type MerchantPostsResult =
+  | { status: "ok"; posts: MerchantPost[]; page: number; hasNext: boolean }
+  | { status: "error" };
 
 export type MerchantVerifiedType = "gold" | "blue";
 
@@ -82,8 +112,9 @@ export type ResolvedMerchantShare = ResolvedBase & {
   entity: "merchant";
   postType: null;
   handle: string | null;
-  /** Matches the app's plan-based avatar badge: ELITE gold, STANDARD blue. */
+  /** Matches the app: GOLD/ELITE gold, STANDARD blue, otherwise no badge. */
   verifiedType: MerchantVerifiedType | null;
+  category: string | null;
 };
 
 export type ResolvedShare = ResolvedPostShare | ResolvedMerchantShare;
@@ -121,6 +152,8 @@ type ParsedPost = {
   agentFee: number | null;
   cautionFee: number | null;
   inspectionFee: number | null;
+  merchantId: string | null;
+  rentForTwo: number | null;
 };
 
 function record(value: unknown): Record<string, unknown> | null {
@@ -165,6 +198,7 @@ function stringList(value: unknown): string[] {
 
 function titleCase(value: string): string {
   return value
+    .replace(/_/g, " ")
     .toLowerCase()
     .replace(/\b[a-z]/g, (letter) => letter.toUpperCase());
 }
@@ -203,7 +237,7 @@ function durationLabel(value: string | null): string | null {
     daily: "per day",
     day: "per day",
   };
-  return labels[key] ?? null;
+  return labels[key] ?? value.toLowerCase();
 }
 
 function listingLabel(value: string | null): string | null {
@@ -246,6 +280,16 @@ function isVideoUrl(value: string): boolean {
     path.includes("/media/video") ||
     /\.(mp4|m4v|mov|webm|ogv|m3u8)$/.test(path)
   );
+}
+
+function listingMedia(rawMedia: unknown[]): ListingMedia[] {
+  const seen = new Set<string>();
+  return rawMedia.flatMap((raw): ListingMedia[] => {
+    const url = trustedMediaUrl(raw);
+    if (!url || seen.has(url)) return [];
+    seen.add(url);
+    return [{ url, type: isVideoUrl(url) ? "video" : "image" }];
+  });
 }
 
 type MediaProbe = "image" | "video" | "other";
@@ -315,7 +359,7 @@ async function selectAvatar(raw: unknown): Promise<string | null> {
   return (await probeMedia(url)) === "image" ? url : null;
 }
 
-async function fetchApi(path: string): Promise<ApiResult> {
+async function fetchApi(path: string, retry = true): Promise<ApiResult> {
   try {
     const response = await fetch(`${API_BASE}${path}`, {
       headers: {
@@ -332,7 +376,14 @@ async function fetchApi(path: string): Promise<ApiResult> {
     if (response.status === 400 || response.status === 422) {
       return { kind: "invalid" };
     }
-    if (!response.ok) return { kind: "error" };
+    if (!response.ok) {
+      // Public merchant reads are safe to retry once on a transient failure.
+      // Do not retry post detail GETs: the backend counts those as clicks.
+      if (retry && response.status >= 500 && path.startsWith("/public/merchants/")) {
+        return fetchApi(path, false);
+      }
+      return { kind: "error" };
+    }
 
     const body = await response.text();
     try {
@@ -341,12 +392,16 @@ async function fetchApi(path: string): Promise<ApiResult> {
       return { kind: "error" };
     }
   } catch {
+    if (retry && path.startsWith("/public/merchants/")) {
+      return fetchApi(path, false);
+    }
     return { kind: "error" };
   }
 }
 
 function responseData(body: unknown): Record<string, unknown> | null {
-  return record(record(body)?.data);
+  const envelope = record(body);
+  return envelope?.success === true ? record(envelope.data) : null;
 }
 
 function parsePost(data: Record<string, unknown> | null): ParsedPost | null {
@@ -356,7 +411,7 @@ function parsePost(data: Record<string, unknown> | null): ParsedPost | null {
   const rawType = oneLine(data.type, 20)?.toUpperCase();
   const details = record(data.details);
 
-  if (!id || !details) return null;
+  if (!id || !isSafeShareId(id) || !details) return null;
   if (rawType !== "PRODUCT" && rawType !== "PROPERTY") return null;
 
   const category = oneLine(data.category, 120);
@@ -385,6 +440,11 @@ function parsePost(data: Record<string, unknown> | null): ParsedPost | null {
     agentFee: numberValue(details.agentFee),
     cautionFee: numberValue(details.cautionFee),
     inspectionFee: numberValue(details.inspectionFee),
+    merchantId:
+      typeof data.merchantId === "string" && isSafeShareId(data.merchantId)
+        ? data.merchantId
+        : null,
+    rentForTwo: numberValue(details.rentForTwo),
   };
 }
 
@@ -507,6 +567,19 @@ async function resolvePostShare(
     priceNgn,
     postType: post.type,
     handle: null,
+    merchantId: post.merchantId,
+    media: listingMedia(post.media),
+    category: post.category,
+    location: post.location,
+    condition: post.condition ? titleCase(post.condition) : null,
+    quantity: post.quantity,
+    listingType: listingLabel(post.listingType),
+    amenities: post.amenities,
+    fees: postFacts(post).filter((fact) =>
+      ["Inspection fee", "Caution fee", "Agent fee"].includes(fact.label),
+    ),
+    rentForTwo:
+      post.rentForTwo !== null ? formatKobo(post.rentForTwo) : null,
   };
 }
 
@@ -567,7 +640,7 @@ async function resolveMerchantShare(
   const category = oneLine(data.category, 120);
   const planName = oneLine(data.planName, 40);
   const plan = planName?.toLowerCase() ?? "";
-  const verifiedType: MerchantVerifiedType | null = plan.startsWith("elite")
+  const verifiedType: MerchantVerifiedType | null = plan.startsWith("elite") || plan.startsWith("gold")
     ? "gold"
     : plan.startsWith("standard")
       ? "blue"
@@ -643,6 +716,56 @@ async function resolveMerchantShare(
     postType: null,
     handle,
     verifiedType,
+    category,
+  };
+}
+
+/** Card data comes from the paginated showroom endpoint, never N detail calls.
+ * Media is host-validated here; browser fallbacks handle broken card images.
+ * In particular, do not HEAD every card or fetch the full catalogue for metadata.
+ */
+export async function getMerchantPosts(
+  id: string,
+  page = 1,
+  query = "",
+): Promise<MerchantPostsResult> {
+  if (!isSafeShareId(id)) return { status: "error" };
+  const safePage = Number.isSafeInteger(page) && page > 0 ? Math.min(page, 10000) : 1;
+  const params = new URLSearchParams({ page: String(safePage), limit: "20" });
+  if (query.trim()) params.set("q", query.trim().slice(0, 120));
+  const result = await fetchApi(
+    `/public/merchants/${encodeURIComponent(id)}/posts?${params}`,
+  );
+  if (result.kind !== "ok") return { status: "error" };
+  const data = responseData(result.body);
+  if (!data || !Array.isArray(data.data)) return { status: "error" };
+
+  const posts: MerchantPost[] = [];
+  for (const item of data.data) {
+    const post = parsePost(record(item));
+    if (!post) continue;
+    posts.push({
+      id: post.id,
+      title: post.name,
+      type: post.type,
+      category: post.category,
+      location: post.location,
+      price: post.priceKobo !== null ? formatKobo(post.priceKobo) : null,
+      period: post.type === "PROPERTY" ? durationLabel(post.duration) : null,
+      condition: post.condition ? titleCase(post.condition) : null,
+      quantity: post.quantity,
+      listingType: listingLabel(post.listingType),
+      media: listingMedia(post.media),
+    });
+  }
+
+  // A malformed page is not an empty showroom.
+  if (data.data.length > 0 && posts.length === 0) return { status: "error" };
+  return {
+    status: "ok",
+    posts,
+    page: safePage,
+    hasNext: data.hasNext === true && posts.length > 0,
   };
 }
 

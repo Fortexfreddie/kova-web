@@ -1,0 +1,35 @@
+.captureControl { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.captureButton { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 38px; padding: 7px 0; color: var(--ink-soft); font-size: 0.78rem; font-weight: 700; }
+.captureButton:hover:not(:disabled) { color: var(--brand-dark); }
+.captureButton:disabled { cursor: progress; opacity: 0.6; }
+.error { font-size: 0.76rem; color: #a32c28; line-height: 1.6; }
+.dialog { position: fixed; inset: 0; margin: auto; width: min(470px, calc(100% - 32px)); max-height: 92dvh; padding: 0; border: 1px solid var(--line); border-radius: 20px; background: var(--paper-warm); color: var(--ink); box-shadow: 0 28px 100px rgba(18, 18, 31, 0.22); overflow-y: auto; overscroll-behavior: contain; }
+.dialog::backdrop { background: rgba(18, 18, 31, 0.55); backdrop-filter: blur(4px); }
+.dialogInner { padding: 22px; }
+.dialogHeader { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 18px; }
+.dialogHeader h2 { font-size: 1.05rem; font-weight: 800; letter-spacing: -0.025em; line-height: 1.4; }
+.dialogHeader p { margin-top: 4px; font-size: 0.76rem; line-height: 1.5; color: var(--muted); }
+.close { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--paper); flex: none; }
+.close:hover { background: var(--paper-deep); }
+.preview { border: 1px solid var(--line); border-radius: 12px; background: var(--paper); overflow: hidden; }
+.preview img { display: block; width: 100%; height: auto; }
+.actions { display: flex; flex-direction: column; gap: 12px; margin-top: 18px; }
+.shareButton, .secondaryButton { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; border-radius: 9px; padding: 11px 14px; font-size: 0.8rem; font-weight: 700; line-height: 1.35; }
+.shareButton { color: #fff; background: var(--brand); }
+.shareButton:hover:not(:disabled) { background: var(--brand-dark); }
+.shareButton:disabled { opacity: 0.6; cursor: progress; }
+.shareHint { text-align: center; color: var(--muted); font-size: 0.69rem; line-height: 1.5; margin-top: -5px; }
+.secondaryActions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.secondaryButton { border: 1px solid var(--line); color: var(--ink-soft); }
+.secondaryButton:hover { background: var(--paper); }
+.note, .message { font-size: 0.75rem; color: var(--ink-soft); line-height: 1.65; }
+.note { margin-top: 14px; }
+.message { border-radius: 9px; padding: 12px; background: var(--paper); }
+.whatsappLink { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 36px; color: var(--forest); font-size: 0.8rem; font-weight: 700; }
+.doneButton { min-height: 38px; font-size: 0.8rem; font-weight: 700; color: var(--muted); }
+.doneButton:hover { color: var(--ink); }
+@media (max-width: 400px) {
+  .dialog { width: calc(100% - 20px); border-radius: 16px; }
+  .dialogInner { padding: 16px; }
+  .secondaryButton { padding-inline: 9px; font-size: 0.75rem; }
+}

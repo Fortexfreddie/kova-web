@@ -4,6 +4,8 @@ import { ShareAppLinks } from "@/components/ShareAppLinks";
 import { ShareCta } from "@/components/ShareCta";
 import { ShareImage } from "@/components/ShareImage";
 import type { ShareFact, ShareResolution } from "@/lib/share/data";
+import { showroomPath } from "@/lib/share/navigation";
+import { isShareKind, isSafeShareId } from "@/lib/share";
 
 function initialsFor(name: string): string {
   const parts = name
@@ -93,6 +95,11 @@ export function ShareDetail({ share }: { share: ShareResolution }) {
                   {copy.title}
                 </h1>
                 <p className="share-detail__lede">{copy.lede}</p>
+                {share.reason === "error" && isShareKind(share.kind) && isSafeShareId(share.id) ? (
+                  <a className="btn btn--brand" href={showroomPath(share.kind, share.id)}>
+                    Try again
+                  </a>
+                ) : null}
               </div>
             </article>
 

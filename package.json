@@ -9,6 +9,7 @@
     "start": "next start -p 4173",
     "preview": "next start -p 4173",
     "typecheck": "tsc --noEmit",
+    "test:share": "node --test scripts/test-share.mjs",
     "lint": "eslint .",
     "check": "pnpm typecheck && pnpm lint",
     "og:image": "node scripts/make-og.mjs",
