@@ -74,6 +74,8 @@
 .searchForm input:focus-visible { outline: 0; }
 .searchForm input::placeholder { color: var(--muted); opacity: 1; }
 .searchSubmit { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: 7px; background: var(--paper-warm); color: var(--forest); }
+.roundButton, .searchSubmit, .thumbnail { -webkit-appearance: none; appearance: none; padding: 0; }
+.roundButton > svg, .searchSubmit > svg { width: 18px; height: 18px; max-width: none; flex: none; stroke-width: 2; }
 .searchSubmit:hover { background: var(--brand-soft); }
 .searchStatus { display: flex; align-items: center; justify-content: space-between; gap: 15px; flex-wrap: wrap; margin-bottom: 24px; font-size: 0.8rem; color: var(--muted); }
 .searchStatus a { color: var(--forest); display: inline-flex; align-items: center; gap: 6px; }

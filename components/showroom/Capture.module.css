@@ -9,7 +9,8 @@
 .dialogHeader { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 18px; }
 .dialogHeader h2 { font-size: 1.05rem; font-weight: 800; letter-spacing: -0.025em; line-height: 1.4; }
 .dialogHeader p { margin-top: 4px; font-size: 0.76rem; line-height: 1.5; color: var(--muted); }
-.close { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--paper); flex: none; }
+.close { -webkit-appearance: none; appearance: none; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border-radius: 50%; background: var(--paper); color: var(--ink); flex: none; }
+.close > svg { width: 18px; height: 18px; max-width: none; stroke-width: 2; }
 .close:hover { background: var(--paper-deep); }
 .preview { border: 1px solid var(--line); border-radius: 12px; background: var(--paper); overflow: hidden; }
 .preview img { display: block; width: 100%; height: auto; }
